@@ -1,0 +1,225 @@
+table fact_reorden
+	lineageTag: a36b6a9b-6113-5088-b42d-811c0f3983f2
+
+	measure Materiales = COUNTROWS(fact_reorden)
+		formatString: #,0
+		lineageTag: 8341cf53-e856-5c55-b844-a69a976629c6
+
+	measure 'Materiales críticos' = COALESCE(CALCULATE(COUNTROWS(fact_reorden), fact_reorden[Estado] = "CRÍTICO"), 0)
+		formatString: #,0
+		lineageTag: 8cee9e25-1a22-54f1-b4c7-d50f2d67d13d
+
+	measure 'Materiales en reorden' = COALESCE(CALCULATE(COUNTROWS(fact_reorden), fact_reorden[Estado] = "REORDEN"), 0)
+		formatString: #,0
+		lineageTag: 2ed5a7e9-de08-5eed-861d-8350c75a7a95
+
+	measure 'Materiales con riesgo de quiebre' = COALESCE(CALCULATE(COUNTROWS(fact_reorden), fact_reorden[Riesgo de quiebre] = "SÍ"), 0)
+		formatString: #,0
+		lineageTag: 03a1b0fb-c809-5c3b-b7f2-7dc6294266b8
+
+	measure 'Piezas a pedir' = VAR p = SUM(fact_reorden[Cantidad sugerida]) RETURN IF(p > 0, p)
+		formatString: #,0
+		lineageTag: a12ed756-8aac-5ee4-8d34-f8795b5de28f
+
+	measure 'Valor a comprar' = VAR v = SUM(fact_reorden[Valor de compra]) RETURN IF(v > 0, v)
+		formatString: #,0
+		lineageTag: 7ca790f4-63d4-5d2d-89aa-e7c741da1446
+
+	measure 'Piezas en tránsito' = VAR t = CALCULATE(SUM(fact_reorden[En tránsito]), fact_reorden[Estado] <> "OK") RETURN IF(t > 0, t)
+		formatString: #,0
+		lineageTag: 74501061-4e73-5437-a94f-c37570657a0c
+
+	measure 'Color estado' = SWITCH(SELECTEDVALUE(fact_reorden[Estado]), "CRÍTICO", "#F8D7D3", "REORDEN", "#FCEFC7", "OK", "#D5EFE0")
+		isHidden
+		displayFolder: Formato
+		lineageTag: 47ad0bd1-e94e-50d7-88ad-32d2ea494e36
+
+	measure 'Meta materiales críticos' = 0
+		formatString: 0
+		displayFolder: Metas
+		lineageTag: 799c407e-c800-57c6-b21f-00a3a0dd8d30
+
+	measure 'Meta riesgo de quiebre' = 0
+		formatString: 0
+		displayFolder: Metas
+		lineageTag: 566b5e96-58c9-5bff-964b-2d92baa1ed77
+
+	measure 'Contexto críticos' = IF([Materiales críticos] <= [Meta materiales críticos], "✓ Cumple la meta de 0", "▲ Meta: 0 · atender primero")
+		isHidden
+		displayFolder: Textos
+		lineageTag: 7a7ab732-e2bb-578e-bb5d-72840b8e8a9f
+
+	measure 'Color críticos' = IF([Materiales críticos] <= [Meta materiales críticos], "#2E8B57", "#C0392B")
+		isHidden
+		displayFolder: Formato
+		lineageTag: 5383abc3-9061-54c4-868a-a60338bf7d67
+
+	measure 'Contexto reorden' = "● " & FORMAT(DIVIDE([Materiales en reorden], [Materiales]), "0%") & " de " & FORMAT([Materiales], "#,0") & " materiales"
+		isHidden
+		displayFolder: Textos
+		lineageTag: 76320a1f-0bfd-59fd-a795-a914990b2dbe
+
+	measure 'Color reorden' = IF([Materiales en reorden] = 0, "#2E8B57", "#D4A017")
+		isHidden
+		displayFolder: Formato
+		lineageTag: f6cb238b-df9e-56dc-be69-a428b09a82de
+
+	measure 'Contexto riesgo' = IF([Materiales con riesgo de quiebre] <= [Meta riesgo de quiebre], "✓ Cumple la meta de 0", "▲ Meta: 0 · se agotan antes")
+		isHidden
+		displayFolder: Textos
+		lineageTag: 9e286185-f0c9-5dba-956c-9b589addff0e
+
+	measure 'Color riesgo' = IF([Materiales con riesgo de quiebre] <= [Meta riesgo de quiebre], "#2E8B57", "#C0392B")
+		isHidden
+		displayFolder: Formato
+		lineageTag: 933c308c-3374-5352-b04e-cd5e0ccf147f
+
+	measure 'Contexto valor a comprar' = "● " & FORMAT(COALESCE(DIVIDE([Valor a comprar], [Valor inventario]), 0), "0%") & " del valor del inventario"
+		isHidden
+		displayFolder: Textos
+		lineageTag: 17080b04-06e9-5720-a638-c400b42b7f42
+
+	measure 'Título estado' = FORMAT([Materiales críticos], "0") & " críticos y " & FORMAT([Materiales en reorden], "0") & " en reorden, de " & FORMAT([Materiales], "0") & " materiales"
+		isHidden
+		displayFolder: Textos
+		lineageTag: 15ec6e7b-78fb-5076-841d-e4d8d25b3fee
+
+	measure 'Título proveedor' = VAR total = [Valor a comprar] VAR t = TOPN(1, VALUES(dim_proveedor[Nombre corto]), [Valor a comprar], DESC) VAR nombre = MAXX(t, dim_proveedor[Nombre corto]) RETURN IF(ISBLANK(total), "Valor a comprar por proveedor en USD", nombre & " concentra el " & FORMAT(DIVIDE(MAXX(t, [Valor a comprar]), total), "0%") & " del valor a comprar")
+		isHidden
+		displayFolder: Textos
+		lineageTag: 2f6fc6f3-38c7-55df-bfba-9479b884e8c2
+
+	measure 'Título propuesta' = VAR pedir = CALCULATE(COUNTROWS(fact_reorden), fact_reorden[Cantidad sugerida] > 0) VAR cubiertos = CALCULATE(COUNTROWS(fact_reorden), fact_reorden[Estado] = "CRÍTICO", fact_reorden[Cantidad sugerida] = 0) VAR base = IF(ISBLANK([Valor a comprar]), "Propuesta de compra: sin materiales por pedir", "Propuesta de compra: " & FORMAT(pedir, "0") & " materiales por " & FORMAT([Valor a comprar], "#,0") & " USD") RETURN base & IF(cubiertos > 0, " · " & FORMAT(cubiertos, "0") & IF(cubiertos = 1, " crítico ya cubierto", " críticos ya cubiertos") & " por pedidos en tránsito")
+		isHidden
+		displayFolder: Textos
+		lineageTag: f954ccdb-4826-5e8a-a95c-3733739a3f45
+
+	column Material
+		dataType: string
+		isHidden
+		lineageTag: b2dd091a-740d-5cc6-a8c8-11e6f8e4ddc1
+		summarizeBy: none
+		sourceColumn: Material
+
+		annotation SummarizationSetBy = Automatic
+
+	column Proveedor
+		dataType: string
+		isHidden
+		lineageTag: 4e952536-5e7a-5643-988a-cae73d8a1e03
+		summarizeBy: none
+		sourceColumn: Proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		lineageTag: 711e4b7a-3958-5705-840f-c138b0b7db48
+		summarizeBy: none
+		sourceColumn: Estado
+		sortByColumn: 'Orden del estado'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden del estado'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0855ad90-b22c-51d4-837d-7ae1360de61a
+		summarizeBy: none
+		sourceColumn: Orden del estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stock disponible'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2f62b416-0e53-5ed5-ac7e-fe7fea74e882
+		summarizeBy: sum
+		sourceColumn: Stock disponible
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'En tránsito'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1373441e-64dc-58b8-b610-1321e53c32b4
+		summarizeBy: sum
+		sourceColumn: En tránsito
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stock de seguridad'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 097b6ecb-507f-5353-bd34-70639bc9564f
+		summarizeBy: sum
+		sourceColumn: Stock de seguridad
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Punto de reorden'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3367fa6a-4378-5ded-88b2-bca4fb24b6d5
+		summarizeBy: sum
+		sourceColumn: Punto de reorden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Días de cobertura'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0e8ab6d9-38e1-521a-85e9-7ead0d540e44
+		summarizeBy: sum
+		sourceColumn: Días de cobertura
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Riesgo de quiebre'
+		dataType: string
+		lineageTag: 8f89927f-7281-554e-9ed2-e8120f329884
+		summarizeBy: none
+		sourceColumn: Riesgo de quiebre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cantidad sugerida'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 948b816d-5ad5-5162-8e7a-b85e30f5261f
+		summarizeBy: sum
+		sourceColumn: Cantidad sugerida
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor de compra'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 22222efd-8fab-5c83-9851-5197f9014c4c
+		summarizeBy: sum
+		sourceColumn: Valor de compra
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Plazo de entrega en días'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6faecc86-b3a2-583e-b48c-f4a4fbb7e47a
+		summarizeBy: sum
+		sourceColumn: Plazo de entrega en días
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_reorden = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Datos = Origen{[Schema = "rpt", Item = "reorden"]}[Data],
+				    Columnas = Table.SelectColumns(Datos, {"Material", "Proveedor", "Estado", "Orden del estado", "Stock disponible", "En tránsito", "Stock de seguridad", "Punto de reorden", "Días de cobertura", "Riesgo de quiebre", "Cantidad sugerida", "Valor de compra", "Plazo de entrega en días"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Material", type text}, {"Proveedor", type text}, {"Estado", type text}, {"Orden del estado", Int64.Type}, {"Stock disponible", Int64.Type}, {"En tránsito", Int64.Type}, {"Stock de seguridad", Int64.Type}, {"Punto de reorden", Int64.Type}, {"Días de cobertura", type number}, {"Riesgo de quiebre", type text}, {"Cantidad sugerida", Int64.Type}, {"Valor de compra", type number}, {"Plazo de entrega en días", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,44 @@
+table dim_modo_envio
+	lineageTag: a8bd5704-00cd-5d27-9f28-33f35a3c2ab3
+
+	column 'ID Modo'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c24ee9c-b1ad-5bc9-80d7-79dc1ce42f14
+		summarizeBy: none
+		sourceColumn: ID Modo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Modo de envío'
+		dataType: string
+		lineageTag: 258f6ae8-a815-565e-9397-92c8a2090c91
+		summarizeBy: none
+		sourceColumn: Modo de envío
+		sortByColumn: 'Orden del modo'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden del modo'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 57be4c73-744e-567d-928f-aff6c5822003
+		summarizeBy: none
+		sourceColumn: Orden del modo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_modo_envio = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Datos = Origen{[Schema = "rpt", Item = "modos_envio"]}[Data],
+				    Columnas = Table.SelectColumns(Datos, {"ID Modo", "Modo de envío", "Orden del modo"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"ID Modo", Int64.Type}, {"Modo de envío", type text}, {"Orden del modo", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

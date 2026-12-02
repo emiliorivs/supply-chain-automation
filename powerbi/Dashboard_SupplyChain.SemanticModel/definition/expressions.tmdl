@@ -1,0 +1,9 @@
+expression Servidor = "localhost\SQLEXPRESS" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 7d19336a-9160-5648-a3b7-a8c2e2e7df39
+
+	annotation PBI_ResultType = Text
+
+expression BaseDatos = "SupplyChain" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: a68d6e30-bced-54b9-b094-af001be06b2e
+
+	annotation PBI_ResultType = Text

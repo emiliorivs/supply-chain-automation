@@ -1,0 +1,33 @@
+# Python y herramientas: se regeneran solos
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.venv/
+venv/
+.env
+
+# Datos: el CSV de DataCo se descarga de Kaggle (ver README) y su caché Parquet se
+# regenera sola. Solo se versiona datos/README.md.
+datos/*
+!datos/README.md
+
+# Salidas del pipeline: se generan en cada ejecución
+salidas/
+logs/
+*.log
+
+# PDF del tablero que exporta Power Automate: se versiona solo la carpeta vacía
+reportes/*
+!reportes/.gitkeep
+
+# Caché local de Power BI Desktop (no es parte del proyecto PBIP)
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+
+# Archivos temporales y del sistema
+*.tmp
+~$*
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

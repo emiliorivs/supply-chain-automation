@@ -1,0 +1,20 @@
+[project]
+name = "supply-chain-automatizacion"
+version = "1.0.0"
+license = { text = "MIT" }
+description = "Automatización de análisis de retrasos e inventario con Python, SQL Server y Power BI"
+requires-python = ">=3.11"
+dependencies = ["pandas", "numpy", "openpyxl", "pyodbc", "pyarrow"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/W: PEP 8 · F: errores · I: orden de imports · N: nombres · UP: sintaxis moderna
+# B: bugs comunes · SIM: simplificaciones · C4: comprensiones · D: docstrings
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "C4", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

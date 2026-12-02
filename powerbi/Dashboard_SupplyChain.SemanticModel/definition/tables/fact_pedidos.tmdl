@@ -1,0 +1,198 @@
+table fact_pedidos
+	lineageTag: eaf9668f-b503-57c5-bdf5-4ee8c130759d
+
+	measure 'Órdenes' = DISTINCTCOUNT(fact_pedidos[ID Orden])
+		formatString: #,0
+		lineageTag: 34632c18-cd6f-53cc-893a-16d6259bcc55
+
+	measure 'Órdenes tarde' = CALCULATE([Órdenes], fact_pedidos[Tarde] = 1)
+		formatString: #,0
+		lineageTag: a3a952f2-f376-56d2-b0cb-a77d1e42e154
+
+	measure '% entregas tarde' = DIVIDE([Órdenes tarde], [Órdenes])
+		formatString: 0.0%
+		lineageTag: d0472561-0c77-5fa3-8ef0-ca062a1c6f9f
+
+	measure 'Retraso promedio en días' = AVERAGEX(SUMMARIZE(fact_pedidos, fact_pedidos[ID Orden], fact_pedidos[Retraso en días]), fact_pedidos[Retraso en días])
+		formatString: 0.00
+		lineageTag: 8a27f99d-886e-5eba-9755-03ec540acdf0
+
+	measure 'Retraso si tarde en días' = CALCULATE([Retraso promedio en días], fact_pedidos[Tarde] = 1)
+		formatString: 0.00
+		lineageTag: ad44dcd7-d0a9-5fb9-adea-e5f67699458e
+
+	measure 'Ventas totales' = SUM(fact_pedidos[Ventas])
+		formatString: #,0
+		lineageTag: 8393e370-3fd7-5d55-a0b5-40bff2ddcf7f
+
+	measure 'Meta % entregas tarde' = 0.2
+		formatString: 0%
+		displayFolder: Metas
+		lineageTag: 44b65071-2a50-56c0-a7a1-8fb774b1dddd
+
+	measure 'Contexto % entregas tarde' = VAR v = [% entregas tarde] VAR m = [Meta % entregas tarde] RETURN IF(ISBLANK(v), BLANK(), IF(v <= m, "✓ Dentro de la meta de 20%", "▲ " & FORMAT((v - m) * 100, "0") & " pts sobre la meta de 20%"))
+		isHidden
+		displayFolder: Textos
+		lineageTag: 2d457b35-2fa7-5ee5-9843-bb9c14e11bea
+
+	measure 'Color % entregas tarde' = IF([% entregas tarde] <= [Meta % entregas tarde], "#2E8B57", "#C0392B")
+		isHidden
+		displayFolder: Formato
+		lineageTag: a92e37cd-6c8b-5cdd-831e-8ca3dcf01b99
+
+	measure 'Meta Retraso promedio en días' = 0.0
+		formatString: 0.00
+		displayFolder: Metas
+		lineageTag: 04ba581d-f8c1-5e33-88e4-280f686275c6
+
+	measure 'Contexto Retraso promedio en días' = VAR v = [Retraso promedio en días] VAR m = [Meta Retraso promedio en días] RETURN IF(ISBLANK(v), BLANK(), IF(v <= m, "✓ Dentro de la meta de 0 días", "▲ " & FORMAT(v - m, "0.00") & " días sobre la meta de 0 días"))
+		isHidden
+		displayFolder: Textos
+		lineageTag: 071536d4-986d-570f-8d4e-422c911c29c5
+
+	measure 'Color Retraso promedio en días' = IF([Retraso promedio en días] <= [Meta Retraso promedio en días], "#2E8B57", "#C0392B")
+		isHidden
+		displayFolder: Formato
+		lineageTag: 30ba1494-f18f-5aaf-bce9-779468e54fa0
+
+	measure 'Meta Retraso si tarde en días' = 1.0
+		formatString: 0.00
+		displayFolder: Metas
+		lineageTag: 9a59eae0-e9e4-59fb-bb93-06c487df89b8
+
+	measure 'Contexto Retraso si tarde en días' = VAR v = [Retraso si tarde en días] VAR m = [Meta Retraso si tarde en días] RETURN IF(ISBLANK(v), BLANK(), IF(v <= m, "✓ Dentro de la meta de 1 día", "▲ " & FORMAT(v - m, "0.00") & " días sobre la meta de 1 día"))
+		isHidden
+		displayFolder: Textos
+		lineageTag: 6972dc42-1b71-5c23-ad5a-f9015f3f8065
+
+	measure 'Color Retraso si tarde en días' = IF([Retraso si tarde en días] <= [Meta Retraso si tarde en días], "#2E8B57", "#C0392B")
+		isHidden
+		displayFolder: Formato
+		lineageTag: 41cbc032-28dd-5d5d-bb9e-390fd804c447
+
+	measure 'Eje mes mínimo' = VAR mn = MINX(FILTER(VALUES(dim_calendario[Año-Mes]), [Órdenes] > 0), [% entregas tarde]) RETURN MIN(0.5, FLOOR(mn, 0.05))
+		formatString: 0%
+		isHidden
+		displayFolder: Formato
+		lineageTag: 48617d5c-690d-599e-bf32-b8012bebad13
+
+	measure 'Eje mes máximo' = VAR mx = MAXX(FILTER(VALUES(dim_calendario[Año-Mes]), [Órdenes] > 0), [% entregas tarde]) RETURN MAX(0.6, CEILING(mx, 0.05))
+		formatString: 0%
+		isHidden
+		displayFolder: Formato
+		lineageTag: 8d9a838c-cd3b-5bde-8292-e23228b8ab56
+
+	measure 'Contexto órdenes' = VAR meses = COUNTROWS(FILTER(VALUES(dim_calendario[Año-Mes]), [Órdenes] > 0)) RETURN "≈ " & FORMAT(DIVIDE([Órdenes], meses), "#,0") & " órdenes por mes"
+		isHidden
+		displayFolder: Textos
+		lineageTag: 43e6c31c-a178-5232-b7d6-561d9eaf5e38
+
+	measure 'Título modo' = VAR t = TOPN(1, VALUES(dim_modo_envio[Modo de envío]), [% entregas tarde], DESC) VAR modo = MAXX(t, dim_modo_envio[Modo de envío]) VAR pct = MAXX(t, [% entregas tarde]) RETURN IF(ISBLANK(pct), "% entregas tarde por modo de envío", modo & " llega tarde en el " & FORMAT(pct, "0%") & " de sus entregas")
+		isHidden
+		displayFolder: Textos
+		lineageTag: 0691ffc2-8467-5fdf-85c4-606db85fdf89
+
+	measure 'Título mes' = VAR filas = FILTER(VALUES(dim_calendario[Año-Mes]), [Órdenes] >= 1) VAR mn = MINX(filas, [% entregas tarde]) VAR mx = MAXX(filas, [% entregas tarde]) VAR txt = FORMAT(mn, "0%") & " y " & FORMAT(mx, "0%") RETURN IF(COUNTROWS(filas) < 2, "% entregas tarde por mes", IF(mx - mn <= 0.1, "Cada mes entre " & txt & ": el retraso es estructural, no estacional", "El % de entregas tarde va de " & txt & " según el mes"))
+		isHidden
+		displayFolder: Textos
+		lineageTag: adde59fd-8c4f-5f4d-9813-2167c25d8031
+
+	measure 'Título región' = VAR filas = FILTER(VALUES(dim_region[Región]), [Órdenes] >= 100) VAR mn = MINX(filas, [% entregas tarde]) VAR mx = MAXX(filas, [% entregas tarde]) VAR txt = FORMAT(mn, "0%") & " y " & FORMAT(mx, "0%") RETURN IF(COUNTROWS(filas) < 2, "% entregas tarde por región", IF(mx - mn <= 0.1, "Las regiones se comportan casi igual, entre " & txt & ": el problema no es geográfico", "Por región, el % de entregas tarde va de " & txt))
+		isHidden
+		displayFolder: Textos
+		lineageTag: ed85be77-5f98-5d82-9694-2a0cf99575b3
+
+	measure 'Título categoría' = VAR filas = FILTER(VALUES(dim_material[Categoría]), [Órdenes] >= 100) VAR mn = MINX(filas, [% entregas tarde]) VAR mx = MAXX(filas, [% entregas tarde]) VAR txt = FORMAT(mn, "0%") & " y " & FORMAT(mx, "0%") RETURN IF(COUNTROWS(filas) < 2, "% entregas tarde por categoría", IF(mx - mn <= 0.15, "Ninguna categoría se dispara: las de 100+ órdenes están entre " & txt, "Por categoría, el % de entregas tarde va de " & txt))
+		isHidden
+		displayFolder: Textos
+		lineageTag: 9d7a7400-8d12-5163-9f6d-262ce1ff9dd8
+
+	column 'ID Orden'
+		dataType: int64
+		formatString: 0
+		lineageTag: e8fe6e91-a4fd-5f91-a2a5-cda70f482dc0
+		summarizeBy: none
+		sourceColumn: ID Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fecha pedido'
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 0bfbe243-6e71-5c66-b0a7-65d723847bcc
+		summarizeBy: none
+		sourceColumn: Fecha pedido
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Material
+		dataType: string
+		isHidden
+		lineageTag: cb571385-d9ca-546c-9ebb-e9faa39c2125
+		summarizeBy: none
+		sourceColumn: Material
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Región'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d17194b7-92d9-5f45-a177-e3f2d9a4c55b
+		summarizeBy: none
+		sourceColumn: ID Región
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Modo'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7ee307f5-9043-5d73-98e0-b40b9ff97bb3
+		summarizeBy: none
+		sourceColumn: ID Modo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ventas
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c4f57f55-9be0-565d-95d6-63999692156e
+		summarizeBy: sum
+		sourceColumn: Ventas
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retraso en días'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5b20c7f5-6ed0-54bf-ae44-f6aa137a789e
+		summarizeBy: sum
+		sourceColumn: Retraso en días
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tarde
+		dataType: int64
+		formatString: 0
+		lineageTag: 83febb7d-70d1-50d9-a8af-211b06dc9247
+		summarizeBy: none
+		sourceColumn: Tarde
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_pedidos = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Datos = Origen{[Schema = "rpt", Item = "pedidos"]}[Data],
+				    Columnas = Table.SelectColumns(Datos, {"ID Orden", "Fecha pedido", "Material", "ID Región", "ID Modo", "Ventas", "Retraso en días", "Tarde"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"ID Orden", Int64.Type}, {"Fecha pedido", type date}, {"Material", type text}, {"ID Región", Int64.Type}, {"ID Modo", Int64.Type}, {"Ventas", type number}, {"Retraso en días", Int64.Type}, {"Tarde", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

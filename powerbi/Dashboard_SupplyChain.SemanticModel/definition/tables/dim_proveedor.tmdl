@@ -1,0 +1,47 @@
+table dim_proveedor
+	lineageTag: f05ae480-5d78-5cfe-8374-eca336405044
+
+	column Proveedor
+		dataType: string
+		lineageTag: 812fe1b1-e020-5472-85e5-f9cfd08a56b0
+		summarizeBy: none
+		sourceColumn: Proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre proveedor'
+		dataType: string
+		lineageTag: 8c9ea734-c9fb-5431-8ba7-eec6100d9240
+		summarizeBy: none
+		sourceColumn: Nombre proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nombre corto'
+		dataType: string
+		lineageTag: 6b160034-0810-5a24-b7e4-938214bfe540
+		summarizeBy: none
+		sourceColumn: Nombre corto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'País'
+		dataType: string
+		lineageTag: 39dead34-d96a-5170-86a0-2b9aa370a8d4
+		summarizeBy: none
+		sourceColumn: País
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_proveedor = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Datos = Origen{[Schema = "rpt", Item = "proveedores"]}[Data],
+				    Columnas = Table.SelectColumns(Datos, {"Proveedor", "Nombre proveedor", "Nombre corto", "País"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Proveedor", type text}, {"Nombre proveedor", type text}, {"Nombre corto", type text}, {"País", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

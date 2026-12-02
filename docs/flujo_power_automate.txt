@@ -1,0 +1,22 @@
+Scripting.RunDOSCommand.RunDOSCommand DOSCommandOrApplication: $'''<RUTA_PROYECTO>\\ejecutar_todo.bat''' WorkingDirectory: $'''<RUTA_PROYECTO>''' StandardOutput=> CommandOutput StandardError=> CommandErrorOutput ExitCode=> CommandExitCode
+IF CommandExitCode <> 0 THEN
+    @@CustomNote: 'Falló el pipeline, revisar la carpeta logs.'
+EXIT Code: 0
+END
+System.RunApplication.RunApplicationAndWaitToLoad ApplicationPath: $'''<RUTA_PROYECTO>\\powerbi\\Dashboard_SupplyChain.pbip''' WindowStyle: System.ProcessWindowStyle.Maximized Timeout: 0 ProcessId=> AppProcessId
+WAIT (UIAutomation.WaitForWindow.ToOpenByTitleClass Title: $'''*Power BI Desktop*''' Class: $'''''' FocusWindow: False)
+UIAutomation.SetWindowState.SetStateByTitleClass Title: $'''*Power BI Desktop*''' Class: $'''''' State: UIAutomation.WindowState.Maximized
+WAIT 20
+MouseAndKeyboard.SendKeys.FocusAndSendKeys TextToSend: $'''{Alt}hr{Down}{Enter}''' DelayBetweenKeystrokes: 500 SendTextAsHardwareKeys: False
+WAIT 30
+MouseAndKeyboard.SendMouseClick.ClickAt ClickType: MouseAndKeyboard.MouseClickType.LeftClick MillisecondsDelay: 0 X: 957 Y: 184 RelativeTo: MouseAndKeyboard.PositionRelativeTo.ActiveWindow MovementStyle: MouseAndKeyboard.MovementStyle.Instant
+MouseAndKeyboard.SendKeys.FocusAndSendKeys TextToSend: $'''{Alt}a{Enter}{Down}{Down}{Down}{Down}{Down}{Down}{Down}{Enter}{Down}{Enter}''' DelayBetweenKeystrokes: 500 SendTextAsHardwareKeys: False
+WAIT 15
+Folder.GetFiles Folder: $'''<CARPETA_TEMP_DE_TU_USUARIO>\\Power BI Desktop''' FileFilter: $'''*.pdf''' IncludeSubfolders: True FailOnAccessDenied: True SortBy1: Folder.SortBy.CreationTime SortDescending1: True SortBy2: Folder.SortBy.NoSort SortDescending2: False SortBy3: Folder.SortBy.NoSort SortDescending3: False Files=> Files
+File.Copy Files: Files[0] Destination: $'''<RUTA_PROYECTO>\\reportes''' IfFileExists: File.IfExists.DoNothing CopiedFiles=> CopiedFiles
+DateTime.GetCurrentDateTime.Local DateTimeFormat: DateTime.DateTimeFormat.DateAndTime CurrentDateTime=> CurrentDateTime
+Text.ConvertDateTimeToText.FromCustomDateTime DateTime: CurrentDateTime CustomFormat: $'''yyyy-MM-dd''' Result=> FormattedDateTime
+File.RenameFiles.Rename Files: CopiedFiles[0] NewName: $'''Reporte_Supply_Chain_%FormattedDateTime%''' KeepExtension: True IfFileExists: File.IfExists.Overwrite RenamedFiles=> RenamedFiles
+File.ReadTextFromFile.ReadText File: $'''<RUTA_PROYECTO>\\salidas\\cuerpo_correo.txt''' Encoding: File.TextFileEncoding.UTF8 Content=> FileContents
+Outlook.Launch Instance=> OutlookInstance
+Outlook.SendEmailThroughOutlook.SendEmail Instance: OutlookInstance Account: $'''<TU_CORREO>''' SendTo: $'''<CORREO_DESTINO>''' Subject: $'''Reporte semanal supply chain %FormattedDateTime%''' Body: FileContents IsBodyHtml: False IsDraft: False Attachments: $'''\"%RenamedFiles[0]%\" \"<RUTA_PROYECTO>\\salidas\\reporte_reorden_y_retrasos.xlsx\"'''

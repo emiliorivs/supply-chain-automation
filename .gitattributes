@@ -1,0 +1,5 @@
+# Normaliza los saltos de línea en el repositorio.
+* text=auto
+
+# cmd.exe necesita CRLF en los .bat (las etiquetas como :paso fallan con LF).
+*.bat text eol=crlf

@@ -1,0 +1,22 @@
+model Model
+	culture: es-MX
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-MX
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Servidor", "BaseDatos", "fact_pedidos", "fact_inventario", "fact_reorden", "fact_entradas_mercancia", "dim_material", "dim_proveedor", "dim_region", "dim_modo_envio", "dim_calendario"]
+
+ref table fact_pedidos
+ref table fact_inventario
+ref table fact_reorden
+ref table fact_entradas_mercancia
+ref table dim_material
+ref table dim_proveedor
+ref table dim_region
+ref table dim_modo_envio
+ref table dim_calendario
+ref table info_actualizacion

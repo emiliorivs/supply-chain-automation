@@ -1,0 +1,7 @@
+# Dependencias del pipeline (las mismas de pyproject.toml).
+# Versiones mínimas con las que el proyecto está probado.
+pandas>=3.1.2
+numpy>=2.4.6
+openpyxl>=3.1.5
+pyodbc>=5.5.0
+pyarrow>=26.0.1

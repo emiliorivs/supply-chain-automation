@@ -1,0 +1,41 @@
+table dim_region
+	lineageTag: 31d395d0-6fc5-591a-b4ea-c9271e73481a
+
+	column 'ID Región'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9fe43190-93ed-58f7-8223-1f600aa91696
+		summarizeBy: none
+		sourceColumn: ID Región
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Región'
+		dataType: string
+		lineageTag: 651acf8a-41e4-5f95-9748-cb18d9e7f90f
+		summarizeBy: none
+		sourceColumn: Región
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mercado
+		dataType: string
+		lineageTag: 9e8f6e4c-1116-5fe5-b9dc-b655edbc924a
+		summarizeBy: none
+		sourceColumn: Mercado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_region = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Datos = Origen{[Schema = "rpt", Item = "regiones"]}[Data],
+				    Columnas = Table.SelectColumns(Datos, {"ID Región", "Región", "Mercado"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"ID Región", Int64.Type}, {"Región", type text}, {"Mercado", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

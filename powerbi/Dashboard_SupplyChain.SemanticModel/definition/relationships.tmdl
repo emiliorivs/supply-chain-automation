@@ -1,0 +1,39 @@
+relationship 13b1abf8-4c59-5297-8d8d-d64300ca1739
+	fromColumn: fact_pedidos.Material
+	toColumn: dim_material.Material
+
+relationship ed915da3-858e-5778-829f-977992516d95
+	fromColumn: fact_pedidos.'ID Región'
+	toColumn: dim_region.'ID Región'
+
+relationship 6fd73d61-8b9b-516f-8f3f-592deb33b7fa
+	fromColumn: fact_pedidos.'ID Modo'
+	toColumn: dim_modo_envio.'ID Modo'
+
+relationship 730d84ab-8666-5f75-8168-6c89c704ace8
+	fromColumn: fact_pedidos.'Fecha pedido'
+	toColumn: dim_calendario.Fecha
+
+relationship 7c687a0d-f1c5-5d67-b0f0-51c10145d958
+	fromColumn: fact_inventario.Material
+	toColumn: dim_material.Material
+
+relationship f50884aa-ff54-52dc-a97b-b7a6e407ad0f
+	fromColumn: fact_inventario.Proveedor
+	toColumn: dim_proveedor.Proveedor
+
+relationship 218b05f5-ddf7-5be1-97e8-5e22695ce6f9
+	fromColumn: fact_reorden.Material
+	toColumn: dim_material.Material
+
+relationship a721a541-0bed-50ca-bae4-e449d15bf794
+	fromColumn: fact_reorden.Proveedor
+	toColumn: dim_proveedor.Proveedor
+
+relationship fab453d6-a24a-5e02-acfc-0fe311c66341
+	fromColumn: fact_entradas_mercancia.Material
+	toColumn: dim_material.Material
+
+relationship 6bf1d7ff-9349-5e55-8bdb-5aaf8cfc4e93
+	fromColumn: fact_entradas_mercancia.Proveedor
+	toColumn: dim_proveedor.Proveedor

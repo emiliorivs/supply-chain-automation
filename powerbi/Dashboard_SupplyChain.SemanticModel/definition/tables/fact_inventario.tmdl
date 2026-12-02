@@ -1,0 +1,69 @@
+table fact_inventario
+	lineageTag: b5405137-1810-5934-8bf4-c4ffd1bf5298
+
+	measure 'Valor inventario' = SUM(fact_inventario[Valor libre utilización]) + SUM(fact_inventario[Valor en control de calidad]) + SUM(fact_inventario[Valor stock bloqueado])
+		formatString: #,0
+		lineageTag: a5c56aab-9606-5770-b3b6-30f09aa1902a
+
+	measure 'Contexto valor inventario' = VAR no_libre = SUM(fact_inventario[Valor en control de calidad]) + SUM(fact_inventario[Valor stock bloqueado]) RETURN "● " & FORMAT(DIVIDE(no_libre, [Valor inventario]), "0.0%") & " en calidad o bloqueado"
+		isHidden
+		displayFolder: Textos
+		lineageTag: 12372e13-0e34-56e0-893e-5e563a29a1ae
+
+	column Material
+		dataType: string
+		isHidden
+		lineageTag: 15b51ef0-fce9-571a-a460-2f1f63637a8d
+		summarizeBy: none
+		sourceColumn: Material
+
+		annotation SummarizationSetBy = Automatic
+
+	column Proveedor
+		dataType: string
+		isHidden
+		lineageTag: 14454c43-aaf1-5548-9fbf-6c7045226fc2
+		summarizeBy: none
+		sourceColumn: Proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor libre utilización'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fd9aa00d-e45c-52f3-8952-0ec48946221e
+		summarizeBy: sum
+		sourceColumn: Valor libre utilización
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor en control de calidad'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 97007e4b-1601-5bc0-89b9-9f18e29195ce
+		summarizeBy: sum
+		sourceColumn: Valor en control de calidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor stock bloqueado'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a169deaa-5298-56d3-a94b-33b8a594ad91
+		summarizeBy: sum
+		sourceColumn: Valor stock bloqueado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_inventario = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Datos = Origen{[Schema = "rpt", Item = "inventario"]}[Data],
+				    Columnas = Table.SelectColumns(Datos, {"Material", "Proveedor", "Valor libre utilización", "Valor en control de calidad", "Valor stock bloqueado"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Material", type text}, {"Proveedor", type text}, {"Valor libre utilización", type number}, {"Valor en control de calidad", type number}, {"Valor stock bloqueado", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

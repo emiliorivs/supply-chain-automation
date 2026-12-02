@@ -1,0 +1,78 @@
+table fact_entradas_mercancia
+	lineageTag: f919f4f7-e128-5fd9-a975-372851a137b1
+
+	measure Entregas = COUNTROWS(fact_entradas_mercancia)
+		formatString: #,0
+		lineageTag: 360e5875-190e-5713-af62-61be54248a23
+
+	measure '% a tiempo' = DIVIDE(SUM(fact_entradas_mercancia[A tiempo]), [Entregas])
+		formatString: 0%
+		lineageTag: 59a1583b-45d1-5242-b9d3-20bfd970ec27
+
+	measure 'Retraso promedio proveedor en días' = AVERAGE(fact_entradas_mercancia[Días de retraso])
+		formatString: 0.0
+		lineageTag: 1b19d6ea-cfcb-5d44-b02d-1e39bbd79ed7
+
+	measure 'Meta % a tiempo' = 0.9
+		formatString: 0%
+		displayFolder: Metas
+		lineageTag: 0ff671a6-457f-513c-91c4-89475c6ad1c0
+
+	measure 'Color cumplimiento' = VAR v = [% a tiempo] RETURN SWITCH(TRUE(), ISBLANK(v), BLANK(), v >= [Meta % a tiempo], "#2E8B57", v >= 0.8, "#D4A017", "#C0392B")
+		isHidden
+		displayFolder: Formato
+		lineageTag: b67e0ad8-2055-5cdf-bf97-66f3370e0a04
+
+	measure 'Título cumplimiento' = VAR proveedores = FILTER(VALUES(dim_proveedor[Nombre proveedor]), [Entregas] > 0) VAR total = COUNTROWS(proveedores) VAR cumplen = COUNTROWS(FILTER(proveedores, [% a tiempo] >= [Meta % a tiempo])) RETURN IF(total = 0, "% de entregas a tiempo por proveedor", FORMAT(cumplen, "0") & " de " & FORMAT(total, "0") & " proveedores cumplen la meta de 90% a tiempo")
+		isHidden
+		displayFolder: Textos
+		lineageTag: 29c3dc15-3fd8-58dd-8f98-0d9138551f13
+
+	column Material
+		dataType: string
+		isHidden
+		lineageTag: a3c94406-c160-5ffc-b2bd-a8bebef32298
+		summarizeBy: none
+		sourceColumn: Material
+
+		annotation SummarizationSetBy = Automatic
+
+	column Proveedor
+		dataType: string
+		isHidden
+		lineageTag: 4f3ff8ce-512e-5438-ac8b-9830755d2217
+		summarizeBy: none
+		sourceColumn: Proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Días de retraso'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 27456010-7cdc-5b15-b79f-05d976a89fb6
+		summarizeBy: sum
+		sourceColumn: Días de retraso
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'A tiempo'
+		dataType: int64
+		formatString: 0
+		lineageTag: e54e0112-6ed9-5c32-b712-a3d3a07d103e
+		summarizeBy: none
+		sourceColumn: A tiempo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_entradas_mercancia = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Datos = Origen{[Schema = "rpt", Item = "entradas_mercancia"]}[Data],
+				    Columnas = Table.SelectColumns(Datos, {"Material", "Proveedor", "Días de retraso", "A tiempo"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Material", type text}, {"Proveedor", type text}, {"Días de retraso", Int64.Type}, {"A tiempo", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

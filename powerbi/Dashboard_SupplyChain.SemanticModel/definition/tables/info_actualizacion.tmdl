@@ -1,0 +1,20 @@
+table info_actualizacion
+	lineageTag: 9718eec4-ec99-57e7-aed3-f27b43fd5fd7
+
+	measure 'Última actualización' = FORMAT(MAX(info_actualizacion[Fecha actualización]), "dd/mm/yyyy hh:nn")
+		lineageTag: bf760b16-ce1c-5e80-9ade-99a902611d8b
+
+	column 'Fecha actualización'
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 7e21ee37-6a76-5c8d-8025-68b8a6221360
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fecha actualización]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition info_actualizacion = calculated
+		mode: import
+		source = ROW("Fecha actualización", NOW())

@@ -1,0 +1,47 @@
+table dim_material
+	lineageTag: eef3b64e-7458-5fcd-9b54-2ebc3119f9de
+
+	column Material
+		dataType: string
+		lineageTag: 4f656781-7bf3-5934-80d8-0ce459c83684
+		summarizeBy: none
+		sourceColumn: Material
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Descripción'
+		dataType: string
+		lineageTag: f8eb5906-8f0b-5d95-91b1-571f3e2816f6
+		summarizeBy: none
+		sourceColumn: Descripción
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Categoría'
+		dataType: string
+		lineageTag: 88875a00-ac07-5892-b55e-88b6442fd1ef
+		summarizeBy: none
+		sourceColumn: Categoría
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Clase ABC'
+		dataType: string
+		lineageTag: 7fc52c9b-1a78-55f8-aeb8-5e78a2df355c
+		summarizeBy: none
+		sourceColumn: Clase ABC
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_material = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(Servidor, BaseDatos),
+				    Datos = Origen{[Schema = "rpt", Item = "materiales"]}[Data],
+				    Columnas = Table.SelectColumns(Datos, {"Material", "Descripción", "Categoría", "Clase ABC"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Material", type text}, {"Descripción", type text}, {"Categoría", type text}, {"Clase ABC", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
