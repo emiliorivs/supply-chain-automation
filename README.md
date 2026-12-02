@@ -18,7 +18,7 @@ Every week a materials planner has to answer the same questions: which materials
 about to run out, what to buy and from whom, how much it costs, and which suppliers and
 shipping modes are failing. Doing it by hand means exporting SAP reports, crossing them in
 Excel, refreshing a dashboard and emailing the results. This project does all of it with
-one command, and Power Automate Desktop runs it on schedule.
+one command, and Power Automate Desktop runs it with one click.
 
 ### Pipeline
 
@@ -60,7 +60,7 @@ automotive plant.
 - **SQL Server Express:** T-SQL, schemas `raw`/`dw`/`rpt`, primary and foreign keys, views,
   transactional loads
 - **Power BI:** PBIP project (TMDL semantic model + PBIR report) generated from Python, DAX
-- **Power Automate Desktop:** scheduled run, Power BI refresh and PDF export, Outlook email
+- **Power Automate Desktop:** one-click run, Power BI refresh and PDF export, Outlook email
 - **Windows batch:** orchestration with per-step timing and exit codes
 
 ### Folder structure
@@ -88,8 +88,8 @@ More detail (code design, database, formulas): [docs/detalles_tecnicos.md](docs/
    Power BI Desktop.
 2. **Get the code and install dependencies:**
    ```
-   git clone https://github.com/<YOUR_USER>/<REPO>.git
-   cd <REPO>
+   git clone https://github.com/emiliorivs/supply-chain-automation.git
+   cd supply-chain-automation
    pip install -r requirements.txt
    ```
 3. **Download the data:** on Kaggle, search for **"DataCo SMART SUPPLY CHAIN FOR BIG DATA
@@ -176,7 +176,7 @@ Cada semana un planner de materiales responde las mismas preguntas: qué materia
 por agotarse, qué comprar y a quién, cuánto cuesta y qué proveedores y modos de envío están
 fallando. Hacerlo a mano implica exportar reportes de SAP, cruzarlos en Excel, actualizar
 un tablero y mandar los resultados por correo. Este proyecto lo hace todo con un solo
-comando, y Power Automate Desktop lo ejecuta de forma programada.
+comando, y Power Automate Desktop lo ejecuta con un clic.
 
 ### Flujo
 
@@ -218,7 +218,7 @@ mismo para una planta automotriz.
 - **SQL Server Express:** T-SQL, esquemas `raw`/`dw`/`rpt`, llaves primarias y foráneas,
   vistas, cargas transaccionales
 - **Power BI:** proyecto PBIP (modelo TMDL + reporte PBIR) generado desde Python, DAX
-- **Power Automate Desktop:** ejecución programada, actualización y PDF de Power BI, correo
+- **Power Automate Desktop:** ejecución con un clic, actualización y PDF de Power BI, correo
   por Outlook
 - **Batch de Windows:** orquestación con tiempo por paso y códigos de salida
 
@@ -247,8 +247,8 @@ Más detalle (diseño del código, base de datos, fórmulas): [docs/detalles_tec
    Power BI Desktop.
 2. **Descarga el código e instala las dependencias:**
    ```
-   git clone https://github.com/<TU_USUARIO>/<REPO>.git
-   cd <REPO>
+   git clone https://github.com/emiliorivs/supply-chain-automation.git
+   cd supply-chain-automation
    pip install -r requirements.txt
    ```
 3. **Descarga los datos:** en Kaggle, busca **"DataCo SMART SUPPLY CHAIN FOR BIG DATA
