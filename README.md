@@ -1,7 +1,6 @@
 # Supply Chain Automation: Delivery Delays & Inventory Reorder
 
-<!-- Demo GIF: save it as docs/demo.gif and uncomment the next line -->
-<!-- ![Demo](docs/demo.gif) -->
+![Demo: Power Automate runs the Python pipeline, refreshes the Power BI dashboard and sends the weekly email](docs/demo.gif)
 
 **[English](#english) · [Español](#español)**
 

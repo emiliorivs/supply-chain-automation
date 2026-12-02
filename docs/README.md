@@ -11,7 +11,7 @@ Images referenced by the main README:
 
 | File | What it shows |
 |---|---|
-| `demo.gif` | *Pending:* 10-20 s of `ejecutar_todo.bat` running, then the dashboard switching between both pages |
+| `demo.gif` | ~19 s: Power Automate starts the flow, Python runs the pipeline, the dashboard switches pages and the email arrives |
 | `dashboard_retrasos.png` | Power BI, "Retrasos de entrega" page |
 | `dashboard_inventario.png` | Power BI, "Inventario y reorden" page |
 | `reporte_reorden_y_retrasos.png` | Excel report, summary sheet with the KPI cards |
