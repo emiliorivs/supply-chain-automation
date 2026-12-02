@@ -130,16 +130,29 @@ If your SQL Server instance has another name, change `SERVIDOR_SQL` in `src/conf
 
 ### Screenshots
 
-<!-- Save the images in docs/ with these names and uncomment each line:
-![Delivery delays](docs/dashboard_retrasos.png)
-![Inventory and reorder](docs/dashboard_inventario.png)
-![Excel summary](docs/excel_resumen.png)
-![SQL Server schemas](docs/sql_esquemas.png)
-![Power Automate flow](docs/power_automate.png)
-![Weekly email](docs/correo.png)
--->
+**Power BI: delivery delays**
 
-*Screenshots coming soon: see [docs/README.md](docs/README.md).*
+![Power BI dashboard, delivery delays page](docs/dashboard_retrasos.png)
+
+**Power BI: inventory and reorder**
+
+![Power BI dashboard, inventory and reorder page](docs/dashboard_inventario.png)
+
+**Excel report: reorder and delays summary**
+
+![Excel report summary sheet with KPI cards](docs/reporte_reorden_y_retrasos.png)
+
+**SQL Server: raw, dw and rpt schemas**
+
+![SQL Server Object Explorer with the raw, dw and rpt schemas](docs/sql_esquemas.png)
+
+**Power Automate Desktop flow**
+
+![Power Automate Desktop flow](docs/power_automate.png)
+
+**Weekly email with the PDF and Excel attached**
+
+![Weekly email with PDF and Excel attachments](docs/correo.png)
 
 ### Future improvements
 
@@ -276,7 +289,29 @@ Si tu instancia de SQL Server tiene otro nombre, cambia `SERVIDOR_SQL` en `src/c
 
 ### Capturas
 
-*Próximamente: ver [docs/README.md](docs/README.md).*
+**Power BI: retrasos de entrega**
+
+![Tablero de Power BI, página de retrasos de entrega](docs/dashboard_retrasos.png)
+
+**Power BI: inventario y reorden**
+
+![Tablero de Power BI, página de inventario y reorden](docs/dashboard_inventario.png)
+
+**Reporte de Excel: resumen de reorden y retrasos**
+
+![Hoja de resumen del reporte de Excel con tarjetas de KPI](docs/reporte_reorden_y_retrasos.png)
+
+**SQL Server: esquemas raw, dw y rpt**
+
+![Explorador de objetos de SQL Server con los esquemas raw, dw y rpt](docs/sql_esquemas.png)
+
+**Flujo de Power Automate Desktop**
+
+![Flujo de Power Automate Desktop](docs/power_automate.png)
+
+**Correo semanal con el PDF y el Excel adjuntos**
+
+![Correo semanal con el PDF y el Excel adjuntos](docs/correo.png)
 
 ### Mejoras futuras
 
