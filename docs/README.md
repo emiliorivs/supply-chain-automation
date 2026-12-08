@@ -2,7 +2,8 @@
 
 | Archivo | Contenido |
 |---|---|
-| `detalles_tecnicos.md` | Diseño del código, base de datos, datos simulados y fórmulas |
+| `README.es.md` | README en español |
+| `detalles_tecnicos.md` | Configuración de la IA y de Power Automate, pruebas, diseño del código, base de datos, datos simulados y fórmulas |
 | `flujo_power_automate.txt` | Flujo de Power Automate Desktop para importar (con marcadores en lugar de rutas y correos) |
 
 ## Capturas / Screenshots
@@ -18,3 +19,4 @@ Images referenced by the main README:
 | `sql_esquemas.png` | SSMS Object Explorer with the `raw`, `dw` and `rpt` schemas expanded |
 | `power_automate.png` | Power Automate Desktop designer showing the whole flow |
 | `correo.png` | The weekly email received, with the PDF and Excel attached |
+| `agente.png` | The planner agent's Streamlit page with a saved conversation open |

@@ -67,7 +67,6 @@ from esquema import ESQUEMA, ESQUEMA_DW, ESQUEMA_RAW, ESQUEMA_RPT, VISTAS_SQL, r
 log = logging.getLogger("cargar_sql")
 
 
-# Lectura y validación
 def leer_tabla(carpeta: Path, tabla: str) -> pd.DataFrame:
     """Lee un CSV del modelo respetando el esquema.
 
@@ -308,7 +307,7 @@ def main() -> None:
     with conectar(args.servidor, args.base) as conexion:
         with cronometro(log, "calcular huellas y planear la carga"):
             plan = planear_carga(conexion.cursor(), args.dataco, args.datos, args.recargar_todo)
-        # DataCo solo se lee si raw.dataco hay que recargarlo.
+        # Leer DataCo completo es lo más lento: solo se hace si raw.dataco se recarga.
         raw = leer_raw(args.dataco) if plan.recargar_raw else None
         migracion, nuevas = cargar_todo(conexion, plan, raw, tablas, fecha_ejecucion)
         registrar_resumen(conexion, tablas)

@@ -20,7 +20,6 @@ COLUMNAS_ENVIOS = [
 ]
 
 
-# Retrasos de entrega (datos reales de DataCo)
 def cargar_envios(ruta: Path) -> pd.DataFrame:
     """Lee los envíos de DataCo y calcula el retraso de cada línea.
 

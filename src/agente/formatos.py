@@ -1,6 +1,6 @@
 """Formatos de los números que devuelven las herramientas, iguales al Excel y al correo.
 
-1,234 · 1,234 USD · 50.9% · 2.3 · 31/01/2018. El modelo copia los textos tal cual, así
+1,234, 1,234 USD, 50.9%, 2.3 y 31/01/2018. El modelo copia los textos tal cual, así
 no tiene que redondear ni convertir nada.
 """
 

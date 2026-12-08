@@ -47,7 +47,6 @@ TEXTOS_OBLIGATORIOS_DATACO = [
 ]
 
 
-# DataCo
 def validar_dataco(ruta: Path) -> list[str]:
     """Valida el CSV de DataCo.
 

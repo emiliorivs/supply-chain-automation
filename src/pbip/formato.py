@@ -14,7 +14,6 @@ Medida = tuple  # (nombre, expresión DAX, formato[, carpeta])
 Campo = dict[str, Any]  # referencia a una columna o medida en el formato de PBIR
 
 
-# Piezas de formato del reporte (PBIR)
 def medida(tabla: str, nombre: str) -> Campo:
     """Referencia a una medida.
 

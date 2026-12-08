@@ -45,7 +45,6 @@ from ia.analisis import generar_analisis
 log = logging.getLogger("analizar_reorden")
 
 
-# Excel
 def construir_resumen(
     reorden: pd.DataFrame, solicitudes: pd.DataFrame, envios: pd.DataFrame
 ) -> pd.DataFrame:

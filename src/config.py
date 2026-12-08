@@ -54,7 +54,7 @@ BASE_NUMERO_MATERIAL = 40_000_000
 # En el análisis por categoría se ignoran las de pocas líneas: su % es ruido.
 MINIMO_LINEAS_CATEGORIA = 100
 
-# Supuestos de la simulación de inventario (ver README: datos simulados)
+# Supuestos de la simulación de inventario (ver docs/detalles_tecnicos.md, Datos simulados)
 SEMILLA = 42
 FECHA_CORTE = "2018-01-31"  # último día con pedidos en DataCo
 # "Hoy" del proyecto, como lo lee el planner (el agente cuenta los días desde aquí).
@@ -95,7 +95,7 @@ MEZCLA_ESCENARIOS = {"critico": 0.15, "reorden": 0.20, "normal": 0.55, "exceso":
 PROBABILIDAD_PEDIDO_ABIERTO = {"CRÍTICO": 0.40, "REORDEN": 0.40, "OK": 0.12}
 PRIMER_DOCUMENTO_COMPRA = 4_500_000_001  # en SAP los pedidos de compra empiezan en 45...
 
-# Cumplimiento SIMULADO de cada proveedor en el historial de entradas (MB51):
+# Cumplimiento simulado de cada proveedor en el historial de entradas (MB51):
 # proveedor -> (probabilidad de entregar a tiempo, retraso medio en días cuando llega tarde).
 # Los valores son inventados para tener proveedores buenos, regulares y malos.
 CUMPLIMIENTO_PROVEEDOR = {
@@ -150,7 +150,7 @@ UMBRAL_ALERTA_CUMPLIMIENTO = 0.80
 MARCAS_EJE_MES = [0.50, 0.55, 0.60]
 
 # Análisis de la semana escrito por IA (src/ia/analisis.py)
-# Las credenciales NO van aquí: se leen del archivo .env de la raíz (AZURE_OPENAI_ENDPOINT,
+# Las credenciales no van aquí: se leen del archivo .env de la raíz (AZURE_OPENAI_ENDPOINT,
 # AZURE_OPENAI_KEY y AZURE_OPENAI_DEPLOYMENT), que nunca se sube a GitHub.
 # Si falta el .env, falla la conexión o el texto no pasa la validación, el correo sale
 # igual que siempre, sin la sección, y el pipeline sigue.
@@ -218,7 +218,7 @@ Reglas estrictas:
 - Tono profesional y natural, directo, sin exagerar.
 """
 
-# Agente de preguntas para el planner (src/agente, src/chat_agente.py)
+# Agente de preguntas para el planner (src/agente, src/chat_agente.py, src/app_agente.py)
 # Es una pieza aparte: ejecutar_todo.bat no lo usa. Lee SQL Server (vistas rpt) en modo
 # solo lectura y usa las mismas credenciales de Azure del .env que el análisis del correo.
 MAX_LLAMADAS_HERRAMIENTAS_AGENTE = 5  # por pregunta
@@ -230,7 +230,7 @@ USUARIO_SQL_AGENTE = "agente_lectura"
 TEMPERATURA_AGENTE = 0.2
 MAXIMO_TOKENS_RESPUESTA_AGENTE = 600
 MAXIMO_FILAS_HERRAMIENTA = 50  # filas de detalle que devuelve cada herramienta
-# Conversaciones guardadas de la página (src/conversaciones.py, sql/app_conversaciones.sql).
+# Conversaciones guardadas de la página (src/agente/conversaciones.py, sql/app_conversaciones.sql).
 # La conexión sale del .env para poder pasar a Azure SQL sin tocar el código:
 #   APP_SQL_CONEXION: cadena ODBC completa. Sin definir = SQL Server local con Windows.
 #   APP_SQL_USUARIO: usuario al que cambia cada sesión (EXECUTE AS ... WITH NO REVERT).

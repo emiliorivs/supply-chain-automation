@@ -50,7 +50,6 @@ ANCHO_MAXIMO = 45
 ALTO_ENCABEZADO = 32  # dos líneas: los encabezados largos se ajustan en vez de ensanchar
 
 
-# Tablas
 def formato_columna(nombre: str, columna: pd.Series) -> str | None:
     """Elige el formato de número de una columna por su nombre y su tipo.
 

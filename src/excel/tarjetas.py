@@ -6,7 +6,6 @@ Usan las mismas metas y textos de semáforo (✓ / ▲ / ●) que las tarjetas d
 from config import AMARILLO, AZUL, METAS, ROJO, VERDE
 
 
-# Hoja Resumen
 def color_menor_es_mejor(valor: float, meta: float) -> str:
     """Verde si cumple la meta (valor menor o igual), rojo si no.
 

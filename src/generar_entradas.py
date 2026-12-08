@@ -1,4 +1,4 @@
-"""Genera un historial SIMULADO de entradas de mercancías estilo SAP MB51.
+"""Genera un historial simulado de entradas de mercancías estilo SAP MB51.
 
 Por cada pedido de compra ya cerrado del último año guarda la fecha prometida y la
 fecha real de llegada. Cada proveedor tiene un nivel de cumplimiento distinto,

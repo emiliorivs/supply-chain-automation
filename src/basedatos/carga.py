@@ -29,7 +29,6 @@ from esquema import (
 FILAS_POR_LOTE = 20_000  # limita la memoria del INSERT masivo con tablas anchas
 
 
-# Carga
 def convertir_filas(tabla: pd.DataFrame) -> list[tuple]:
     """Convierte un DataFrame en tuplas de Python (pyodbc no acepta NaN ni tipos numpy).
 

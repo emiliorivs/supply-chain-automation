@@ -89,7 +89,6 @@ def nombre_tmdl(nombre: str) -> str:
     return "'" + nombre.replace("'", "''") + "'"
 
 
-# Modelo semántico (TMDL)
 def consulta_power_query(tabla: str, columnas: dict[str, str]) -> list[str]:
     """Genera la consulta de Power Query que lee la vista de rpt de una tabla.
 

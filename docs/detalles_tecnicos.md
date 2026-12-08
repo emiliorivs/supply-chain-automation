@@ -1,7 +1,8 @@
 # Detalles técnicos
 
-Complemento del [README](../README.md): diseño del código, la base de datos, los datos
-simulados, la capa de IA, las pruebas y las fórmulas.
+Complemento del [README](../README.md) ([en español](README.es.md)): cómo configurar la
+IA y Power Automate, el diseño del código, la base de datos, los datos simulados, la capa
+de IA, las pruebas y las fórmulas.
 
 ## Pasos del pipeline
 
@@ -18,6 +19,60 @@ simulados, la capa de IA, las pruebas y las fórmulas.
 
 El agente de preguntas (`chat_agente.py` y `app_agente.py`) no es parte del pipeline:
 `ejecutar_todo.bat` no lo usa.
+
+## Configurar las funciones de IA
+
+El pipeline funciona sin esto: el correo sale sin la sección de análisis.
+
+1. **Crea el `.env`** en la raíz del proyecto con tu despliegue de Azure OpenAI. Está en
+   `.gitignore` y la key nunca se imprime ni se escribe en el log.
+   ```
+   AZURE_OPENAI_ENDPOINT=https://<tu-recurso>.openai.azure.com/
+   AZURE_OPENAI_KEY=<tu-key>
+   AZURE_OPENAI_DEPLOYMENT=<nombre-de-tu-despliegue>
+   ```
+2. **Crea el usuario de solo lectura del agente** (una vez, después de que la primera
+   corrida del pipeline cree la base; se puede repetir sin problema):
+   ```
+   sqlcmd -S localhost\SQLEXPRESS -E -C -b -i sql/agente_lectura.sql
+   ```
+3. **Crea el esquema `app` para las conversaciones guardadas** (una vez; nunca borra datos):
+   ```
+   sqlcmd -S localhost\SQLEXPRESS -E -C -b -i sql/app_conversaciones.sql
+   ```
+   Crea `app.conversaciones`, `app.mensajes` y el usuario `app_conversaciones`, que solo
+   puede leer y escribir filas de `app`. Sin este paso la página contesta igual y avisa
+   "Historial no disponible" en la barra lateral.
+4. **Opcional:** guardar las conversaciones en Azure SQL (ver
+   [Conversaciones en Azure SQL](#conversaciones-en-azure-sql)).
+
+Para usar el agente: `python src/chat_agente.py` en la terminal, o
+`python -m streamlit run src/app_agente.py` para la página web (http://localhost:8501).
+
+## Power Automate Desktop
+
+Para importar el flujo:
+
+1. Crea un flujo nuevo en Power Automate Desktop y abre el diseñador.
+2. Abre `docs/flujo_power_automate.txt`, copia todo el texto y pégalo en el diseñador: las
+   acciones se crean solas.
+3. Reemplaza los marcadores: `<RUTA_PROYECTO>` (carpeta del proyecto),
+   `<CARPETA_TEMP_DE_TU_USUARIO>` (normalmente `%LOCALAPPDATA%\Temp`),
+   `<TU_CORREO>` (cuenta que envía en Outlook) y `<CORREO_DESTINO>` (destinatario).
+4. Los pasos de Power BI usan atajos de teclado y un clic en coordenadas fijas. Revísalos
+   según tu versión e idioma de Power BI y tu resolución de pantalla.
+
+Lo que hace el flujo:
+
+1. Ejecuta `ejecutar_todo.bat` y lee su código de salida. Si no es 0 (falló una validación
+   o la carga), termina; el detalle está en `logs/`.
+2. Abre el `.pbip` en Power BI Desktop, espera a que cargue y actualiza los datos desde
+   SQL Server (Inicio > Actualizar).
+3. Exporta el reporte a PDF (Archivo > Exportar > PDF), busca el PDF más reciente en la
+   carpeta temporal de Power BI, lo copia a `reportes/` y lo renombra
+   `Reporte_Supply_Chain_aaaa-MM-dd.pdf`.
+4. Lee el cuerpo del correo de `salidas/cuerpo_correo.txt` y lo manda por Outlook con el
+   PDF y el reporte de Excel adjuntos.
 
 ## Estructura del código
 
@@ -155,7 +210,21 @@ lateral.
 - **Herramientas:** seis funciones con SQL fijo y parámetros (`agente/consultas.py`). El
   modelo ve solo su nombre, su descripción y sus argumentos (`agente/catalogo.py`).
   `ejecutar_herramienta` revisa los argumentos y cualquier error vuelve al modelo como
-  `{"error": ...}`, sin romper la conversación.
+  `{"error": ...}`, sin romper la conversación. Las seis son:
+  - `consultar_material`: stock, en tránsito, stock de seguridad, punto de reorden,
+    estado, cobertura, riesgo de quiebre y cantidad sugerida.
+  - `consultar_proveedor`: lead time prometido y efectivo, % a tiempo y retraso promedio.
+  - `listar_materiales_en_alerta`: materiales críticos, en reorden o con riesgo de quiebre.
+  - `consultar_solicitudes`: solicitudes de pedido pendientes, por proveedor.
+  - `consultar_pedidos_en_transito`: pedidos de compra abiertos con fecha prometida y
+    llegada estimada.
+  - `consultar_entregas_clientes`: retrasos de entregas a clientes, en total o por modo de
+    envío, región o categoría.
+- **Solo lectura:** cada conexión cambia al usuario `agente_lectura` (ver
+  [Usuarios de base de datos sin login](#usuarios-de-base-de-datos-sin-login)) y cada
+  consulta se deshace al terminar. No puede crear ni aprobar solicitudes.
+- **Memoria:** recuerda la conversación, así que entiende seguimientos como "¿y su
+  proveedor?".
 - **Búsquedas:** un material se busca por número SAP o por parte de su nombre, sin importar
   acentos ni mayúsculas; si hay varios que coinciden, la herramienta devuelve las opciones.
   Un proveedor se busca por número SAP (`100106`) o parte del nombre (`Hanoi`).
@@ -183,6 +252,9 @@ lateral.
   herramientas y sus resultados. **Borrar** la elimina después de confirmar.
 
 ## Pruebas
+
+Las dos se corren desde la raíz del proyecto, con SQL Server iniciado y una corrida
+reciente del pipeline.
 
 ### Sin IA (pytest)
 

@@ -1,8 +1,8 @@
 """Lógica del agente: conversación con el modelo, uso de herramientas, límites y log.
 
-No imprime nada ni lee del teclado: la interfaz (terminal hoy, Streamlit mañana) solo
-crea un Agente y llama a preguntar(). La conversación vive en el objeto, así que las
-preguntas de seguimiento ("¿y su proveedor?") tienen contexto.
+No imprime nada ni lee del teclado: la interfaz (el chat de terminal o la página de
+Streamlit) solo crea un Agente y llama a preguntar(). La conversación vive en el objeto,
+así que las preguntas de seguimiento ("¿y su proveedor?") tienen contexto.
 
 La key de Azure nunca se imprime ni se registra.
 """

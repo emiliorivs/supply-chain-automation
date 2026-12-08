@@ -11,7 +11,6 @@ import pandas as pd
 from config import ARCHIVO_MAESTRO, ARCHIVO_MB51, ARCHIVO_MB52, ARCHIVO_ME2N
 
 
-# Reorden
 def cargar_maestro(carpeta: Path) -> pd.DataFrame:
     """Lee el maestro de materiales con material y proveedor como texto.
 

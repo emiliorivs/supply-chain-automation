@@ -14,7 +14,7 @@ MILES_CON_COMA = re.compile(r"^\d{1,3}(?:,\d{3})+(?:\.\d+)?$")
 
 
 def normalizar(texto: str) -> Decimal | None:
-    """Convierte un número escrito (188,789 · 50.9 · 01) a Decimal comparable.
+    """Convierte un número escrito (188,789, 50.9 o 01) a Decimal comparable.
 
     Args:
         texto: Un número tal como aparece en el texto.

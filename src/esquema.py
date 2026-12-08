@@ -76,7 +76,7 @@ ESQUEMA: dict[str, dict[str, str]] = {
         "Precio neto": "decimal",
         "Valor por entregar": "decimal",
     },
-    # Historial SIMULADO de entradas de mercancías (MB51): una fila por entrada.
+    # Historial simulado de entradas de mercancías (MB51): una fila por entrada.
     "fact_entradas_mercancia": {
         "Documento material": "texto",
         "Pedido": "texto",
@@ -233,7 +233,7 @@ VISTAS: dict[str, tuple[str, list[str]]] = {
     "dim_calendario": ("calendario", ["Fecha", "Año", "Año-Mes"]),
 }  # fmt: skip
 
-# Vistas de rpt que se crean en SQL Server pero NO entran al modelo de Power BI: las lee
+# Vistas de rpt que se crean en SQL Server pero no entran al modelo de Power BI: las lee
 # el agente del planner (src/agente). Mismo formato que VISTAS.
 VISTAS_SOLO_SQL: dict[str, tuple[str, list[str]]] = {
     "fact_compras_abiertas": (
@@ -243,7 +243,6 @@ VISTAS_SOLO_SQL: dict[str, tuple[str, list[str]]] = {
     ),
 }  # fmt: skip
 
-# Todas las vistas de rpt que crea cargar_sql.py.
 VISTAS_SQL = VISTAS | VISTAS_SOLO_SQL
 
 # Nombres claros en las vistas: sin paréntesis ni abreviaturas. Las columnas que no

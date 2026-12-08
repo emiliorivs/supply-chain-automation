@@ -4,7 +4,6 @@ from config import MARCAS_EJE_MES, METAS, ROJO, VERDE
 from pbip.formato import Medida
 
 
-# Medidas DAX
 def medidas_meta(base: str, diferencia: str, formato_diferencia: str, unidad: str) -> list[Medida]:
     """Crea la meta, el texto de contexto y el color del semáforo de un KPI.
 

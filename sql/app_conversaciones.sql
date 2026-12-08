@@ -4,7 +4,7 @@
 -- Separado de raw, dw y rpt: el pipeline (ejecutar_todo.bat) solo crea y borra
 -- objetos de esos tres esquemas y nunca toca app.
 --
--- app_conversaciones es un usuario de base de datos SIN login: la página se conecta
+-- app_conversaciones es un usuario de base de datos sin login: la página se conecta
 -- y cambia a él con EXECUTE AS USER ... WITH NO REVERT. Solo puede leer, agregar,
 -- cambiar y borrar filas del esquema app. No puede crear tablas ni ver raw, dw o rpt.
 --

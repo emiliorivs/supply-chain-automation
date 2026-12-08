@@ -11,7 +11,6 @@ log = logging.getLogger("cargar_sql")
 DRIVERS_PREFERIDOS = ["ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server"]
 
 
-# Nombres y conexión
 def nombre_sql(nombre: str) -> str:
     """Pone un nombre entre corchetes; así SQL Server acepta espacios, acentos y paréntesis.
 

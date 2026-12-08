@@ -17,7 +17,6 @@ from config import (
 ARCHIVO_TEMA = "TemaSupplyChain.json"
 
 
-# Tema
 def color_solido(hexadecimal: str) -> dict:
     """Color sólido en el formato del archivo de tema.
 

@@ -17,7 +17,6 @@ from validacion.fuente_dataco import CORTE
 from validacion.validador import ValidadorTabla
 
 
-# Tablas simuladas
 def leer_simulada(carpeta: Path, archivo: str) -> pd.DataFrame | None:
     """Lee una tabla simulada con los códigos como texto.
 

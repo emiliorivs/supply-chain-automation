@@ -1,5 +1,5 @@
-# Casos de prueba del agente CON IA (cuestan dinero: unos 0.002 USD por pregunta).
-# Se corren con:  python pruebas/correr_casos_agente.py   (ver README)
+# Casos de prueba del agente con IA (cuestan dinero: unos 0.002 USD por pregunta).
+# Se corren con:  python pruebas/correr_casos_agente.py   (ver docs/detalles_tecnicos.md, Pruebas)
 #
 # Cada caso:
 #   id:          nombre corto y único.
@@ -17,7 +17,7 @@
 #     no_debe_decir:   expresiones regulares que no deben aparecer.
 #     sin_numeros:     true si la respuesta no debe traer números.
 #
-# Además, en TODAS las respuestas se revisa, con código y sin llamar otra vez al modelo:
+# Además, en todas las respuestas se revisa, con código y sin llamar otra vez al modelo:
 #   - que no haya números que no dio ninguna herramienta, y
 #   - que no diga "no especificado", "no tengo esa información" o parecido.
 

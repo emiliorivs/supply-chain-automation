@@ -2,7 +2,7 @@
 
 El SQL sale de agente.consultas y corre por agente.lectura (solo lectura, como
 agente_lectura). Cada herramienta devuelve un diccionario listo para JSON, con los
-números ya formateados igual que el Excel y el correo (1,234 · 50.9% · 2.3).
+números ya formateados igual que el Excel y el correo (1,234, 50.9%, 2.3).
 """
 
 from datetime import date

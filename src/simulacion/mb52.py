@@ -28,8 +28,8 @@ PROBABILIDAD_BLOQUEADO, FRACCION_BLOQUEADO = 0.08, 0.03
 def generar_stock_total(maestro: pd.DataFrame, rng: np.random.Generator) -> np.ndarray:
     """Genera el stock total por material con una mezcla controlada de escenarios.
 
-    crítico: bajo el stock de seguridad · reorden: entre SS y ROP ·
-    normal: entre ROP y ROP + 2 lotes · exceso: muy por encima de lo necesario.
+    crítico: bajo el stock de seguridad; reorden: entre SS y ROP; normal: entre ROP
+    y ROP + 2 lotes; exceso: muy por encima de lo necesario.
 
     Args:
         maestro: Maestro de materiales.

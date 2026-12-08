@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Usuario de solo lectura para el agente del planner (src/agente).
 --
--- agente_lectura es un usuario de base de datos SIN login: nadie puede conectarse
+-- agente_lectura es un usuario de base de datos sin login: nadie puede conectarse
 -- con él. El agente se conecta con autenticación de Windows y, en cada conexión,
 -- cambia a este usuario con EXECUTE AS USER ... WITH NO REVERT. Desde ese momento
 -- SQL Server aplica solo los permisos de agente_lectura y la sesión no puede volver

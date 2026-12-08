@@ -43,7 +43,6 @@ from pbip.visuales import Pagina
 log = logging.getLogger("generar_pbip")
 
 
-# Escritura
 def escribir(ruta: Path, contenido: str | dict) -> None:
     """Escribe en UTF-8 sin BOM y con saltos CRLF, como los guarda Power BI Desktop.
 
