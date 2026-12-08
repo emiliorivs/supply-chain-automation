@@ -170,10 +170,10 @@ table fact_pedidos
 		dataType: int64
 		formatString: #,0
 		lineageTag: 5b20c7f5-6ed0-54bf-ae44-f6aa137a789e
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Retraso en días
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Tarde
 		dataType: int64

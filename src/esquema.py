@@ -57,6 +57,10 @@ ESQUEMA: dict[str, dict[str, str]] = {
         "Cantidad sugerida": "entero",
         "Valor compra": "decimal",
         "Plazo entrega (días)": "entero",
+        # Lead time efectivo = plazo del maestro + retraso promedio del proveedor (MB51).
+        # Es el que usan el stock de seguridad y el punto de reorden.
+        "Retraso proveedor (días)": "decimal",
+        "Lead time efectivo (días)": "decimal",
         "Fecha llegada estimada": "fecha",
     },
     "fact_compras_abiertas": {
@@ -198,8 +202,8 @@ ESQUEMA_RAW, ESQUEMA_DW, ESQUEMA_RPT = "raw", "dw", "rpt"
 
 # Vistas para Power BI: tabla de dw -> (nombre de la vista en rpt, columnas que usa el
 # tablero). Solo se exponen esas columnas, así el modelo carga lo mínimo.
-# fact_compras_abiertas no tiene vista: el tablero usa el tránsito ya sumado en
-# fact_reorden y la tabla solo se consulta en SQL.
+# fact_compras_abiertas no está aquí: el tablero usa el tránsito ya sumado en
+# fact_reorden. Su vista está en VISTAS_SOLO_SQL.
 VISTAS: dict[str, tuple[str, list[str]]] = {
     "fact_pedidos": (
         "pedidos",
@@ -215,7 +219,8 @@ VISTAS: dict[str, tuple[str, list[str]]] = {
         "reorden",
         ["Material", "Proveedor", "Estado", "Orden estado", "Stock disponible", "En tránsito",
          "Stock seguridad", "Punto de reorden", "Días de cobertura", "Riesgo de quiebre",
-         "Cantidad sugerida", "Valor compra", "Plazo entrega (días)"],
+         "Cantidad sugerida", "Valor compra", "Plazo entrega (días)",
+         "Retraso proveedor (días)", "Lead time efectivo (días)"],
     ),
     "fact_entradas_mercancia": (
         "entradas_mercancia",
@@ -228,6 +233,19 @@ VISTAS: dict[str, tuple[str, list[str]]] = {
     "dim_calendario": ("calendario", ["Fecha", "Año", "Año-Mes"]),
 }  # fmt: skip
 
+# Vistas de rpt que se crean en SQL Server pero NO entran al modelo de Power BI: las lee
+# el agente del planner (src/agente). Mismo formato que VISTAS.
+VISTAS_SOLO_SQL: dict[str, tuple[str, list[str]]] = {
+    "fact_compras_abiertas": (
+        "compras_abiertas",
+        ["Documento compras", "Posición", "Material", "Proveedor", "Cantidad de pedido",
+         "Por entregar", "Fecha documento", "Fecha de entrega"],
+    ),
+}  # fmt: skip
+
+# Todas las vistas de rpt que crea cargar_sql.py.
+VISTAS_SQL = VISTAS | VISTAS_SOLO_SQL
+
 # Nombres claros en las vistas: sin paréntesis ni abreviaturas. Las columnas que no
 # aparecen aquí conservan su nombre.
 NOMBRES_EN_VISTAS = {
@@ -238,7 +256,14 @@ NOMBRES_EN_VISTAS = {
     "Stock seguridad": "Stock de seguridad",
     "Valor compra": "Valor de compra",
     "Plazo entrega (días)": "Plazo de entrega en días",
+    "Retraso proveedor (días)": "Retraso del proveedor en días",
+    "Lead time efectivo (días)": "Lead time efectivo en días",
     "Orden modo": "Orden del modo",
+    "Documento compras": "Pedido",
+    "Cantidad de pedido": "Cantidad pedida",
+    "Por entregar": "Cantidad por entregar",
+    "Fecha documento": "Fecha del pedido",
+    "Fecha de entrega": "Fecha prometida de entrega",
 }
 
 

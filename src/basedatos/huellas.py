@@ -8,11 +8,16 @@ La huella es un SHA-256 del contenido de los archivos de origen más el código 
 que define cada tabla, así un cambio en los datos o en la estructura obliga a recargar.
 Se guarda como propiedad extendida de la tabla: si alguien borra o recrea la tabla, la
 propiedad desaparece con ella y la siguiente ejecución recarga todo.
+
+La huella no basta si otro proceso (por ejemplo una copia vieja del proyecto) cambió
+las tablas o vistas sin tocar la propiedad. Por eso, además, se comparan las columnas
+de cada tabla de dw y cada vista de rpt con esquema.py, y las que no coinciden se
+recargan aunque sus datos no hayan cambiado.
 """
 
 import hashlib
 import inspect
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pyodbc
@@ -34,6 +39,9 @@ class PlanCarga:
     recargar_modelo: bool
     huella_raw: str
     huella_modelo: str
+    # Tablas de dw cuyas columnas (o las de su vista) no coinciden con esquema.py:
+    # {tabla: qué no coincide}. Se recargan aunque la huella diga que no cambiaron.
+    desfasadas: dict[str, list[str]] = field(default_factory=dict)
 
 
 def huella(archivos: list[Path], definiciones: list[str]) -> str:
@@ -189,9 +197,12 @@ def planear_carga(
     """
     actual_raw = huella_raw(ruta_dataco)
     actual_modelo = huella_modelo(carpeta_tablas)
+    recargar_modelo = recargar_todo or not modelo_vigente(cursor, actual_modelo)
     return PlanCarga(
         recargar_raw=recargar_todo or not raw_vigente(cursor, actual_raw),
-        recargar_modelo=recargar_todo or not modelo_vigente(cursor, actual_modelo),
+        recargar_modelo=recargar_modelo,
         huella_raw=actual_raw,
         huella_modelo=actual_modelo,
+        # Si el modelo completo se recarga, no hace falta ver tabla por tabla.
+        desfasadas={} if recargar_modelo else estructura.diferencias_columnas(cursor),
     )

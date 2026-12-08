@@ -44,6 +44,21 @@ OCULTAS = {
 }
 
 
+# Columnas de días que no tiene sentido sumar: salen con "No resumir". Se marcan como
+# elegidas por el usuario (SummarizationSetBy = User) para que Power BI Desktop no las
+# vuelva a poner en suma al refrescar el esquema.
+SIN_RESUMIR = {
+    "fact_reorden": {
+        "Días de cobertura",
+        "Plazo de entrega en días",
+        "Retraso del proveedor en días",
+        "Lead time efectivo en días",
+    },
+    "fact_pedidos": {"Retraso en días"},
+    "fact_entradas_mercancia": {"Días de retraso"},
+}
+
+
 # Carpetas de medidas auxiliares de presentación: se ocultan al usuario final.
 CARPETAS_OCULTAS = {"Formato", "Textos"}
 
@@ -182,6 +197,9 @@ def lineas_columna(tabla: str, columna: str, tipo: str) -> list[str]:
         Líneas TMDL.
     """
     tipo_dato, _, formato, resumen = TIPOS_TMDL[tipo]
+    fijado_por = "Automatic"
+    if columna in SIN_RESUMIR.get(tabla, set()):
+        resumen, fijado_por = "none", "User"
     lineas = [f"\tcolumn {nombre_tmdl(columna)}", f"\t\tdataType: {tipo_dato}"]
     if (tabla, columna) == ("dim_calendario", "Fecha"):
         lineas.append("\t\tisKey")
@@ -196,7 +214,7 @@ def lineas_columna(tabla: str, columna: str, tipo: str) -> list[str]:
     ]
     if (tabla, columna) in ORDENAR_POR:
         lineas.append(f"\t\tsortByColumn: {nombre_tmdl(ORDENAR_POR[(tabla, columna)])}")
-    lineas += ["", "\t\tannotation SummarizationSetBy = Automatic", ""]
+    lineas += ["", f"\t\tannotation SummarizationSetBy = {fijado_por}", ""]
     if tipo == "fecha":
         lineas += ["\t\tannotation UnderlyingDateTimeDataType = Date", ""]
     return lineas

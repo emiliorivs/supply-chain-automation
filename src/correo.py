@@ -26,12 +26,16 @@ def lista(renglones: list[str]) -> list[str]:
     return [f"- {renglon}" for renglon in renglones]
 
 
-def construir_cuerpo_correo(resumen: pd.DataFrame, cumplimiento: pd.DataFrame) -> str:
+def construir_cuerpo_correo(
+    resumen: pd.DataFrame, cumplimiento: pd.DataFrame, analisis: str | None = None
+) -> str:
     """Arma el cuerpo del correo semanal.
 
     Args:
         resumen: Indicadores del reporte (columnas Indicador y Valor).
         cumplimiento: Cumplimiento por proveedor, ordenado del mejor al peor.
+        analisis: Análisis de la semana escrito por IA y ya validado. Si es None, el
+            correo sale sin esa sección, exactamente como antes.
 
     Returns:
         Texto del correo, sin formato HTML.
@@ -43,6 +47,7 @@ def construir_cuerpo_correo(resumen: pd.DataFrame, cumplimiento: pd.DataFrame) -
         "",
         f"Reporte semanal de inventario al {fecha_corte:%d/%m/%Y}.",
         "",
+        *seccion_analisis(analisis),
         "Compras",
         *lista(
             [
@@ -68,6 +73,20 @@ def construir_cuerpo_correo(resumen: pd.DataFrame, cumplimiento: pd.DataFrame) -
         "Saludos.",
     ]
     return "\n".join(renglones) + "\n"
+
+
+def seccion_analisis(analisis: str | None) -> list[str]:
+    """Título y texto del análisis de la semana, o nada si no hay análisis.
+
+    Args:
+        analisis: Análisis escrito por IA y ya validado, o None.
+
+    Returns:
+        Renglones de la sección seguidos de un renglón en blanco; vacía sin análisis.
+    """
+    if not analisis:
+        return []
+    return ["Análisis de la semana", *analisis.splitlines(), ""]
 
 
 def seccion_proveedores(cumplimiento: pd.DataFrame) -> list[str]:

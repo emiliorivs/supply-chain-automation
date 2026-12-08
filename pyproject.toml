@@ -1,10 +1,18 @@
 [project]
 name = "supply-chain-automatizacion"
 version = "1.0.0"
-license = { text = "MIT" }
 description = "Automatización de análisis de retrasos e inventario con Python, SQL Server y Power BI"
 requires-python = ">=3.11"
-dependencies = ["pandas", "numpy", "openpyxl", "pyodbc", "pyarrow"]
+dependencies = [
+    "pandas", "numpy", "openpyxl", "pyodbc", "pyarrow", "openai", "python-dotenv", "streamlit",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+pruebas = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
 
 [tool.ruff]
 line-length = 100

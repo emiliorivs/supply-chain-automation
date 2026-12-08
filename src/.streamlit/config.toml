@@ -1,0 +1,43 @@
+# Configuración de la página del agente (src/app_agente.py).
+#
+# Vive junto al script (src/.streamlit) a propósito: Streamlit lee esta carpeta sin
+# importar desde dónde se ejecute el comando, y la configuración de aquí gana sobre
+# cualquier otra (~/.streamlit o la carpeta de trabajo).
+
+[server]
+# Solo en esta laptop: escucha únicamente en localhost, nunca en la red.
+address = "localhost"
+port = 8501
+headless = false
+
+[browser]
+serverAddress = "localhost"
+# No manda estadísticas de uso a Streamlit.
+gatherUsageStats = false
+
+[client]
+# Sin menú de desarrollador ni detalles técnicos en pantalla.
+toolbarMode = "minimal"
+# "none": el navegador solo ve un mensaje genérico; el detalle técnico queda en la consola.
+showErrorDetails = "none"
+
+[theme]
+# Siempre claro, aunque el navegador o Windows estén en modo oscuro.
+base = "light"
+# Grises neutros (mismo valor de rojo, verde y azul): sin tinte azul ni acentos de color.
+primaryColor = "#3A3A3A"
+backgroundColor = "#EDEDED"
+secondaryBackgroundColor = "#E0E0E0"
+textColor = "#1A1A1A"
+linkColor = "#1A1A1A"
+borderColor = "#C8C8C8"
+font = "sans serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+baseRadius = "small"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#DCDCDC"
+secondaryBackgroundColor = "#D0D0D0"
+textColor = "#1A1A1A"
+borderColor = "#BDBDBD"

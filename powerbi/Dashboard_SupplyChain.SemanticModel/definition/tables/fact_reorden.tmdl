@@ -171,10 +171,10 @@ table fact_reorden
 		dataType: double
 		formatString: #,0.00
 		lineageTag: 0e8ab6d9-38e1-521a-85e9-7ead0d540e44
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Días de cobertura
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'Riesgo de quiebre'
 		dataType: string
@@ -206,10 +206,28 @@ table fact_reorden
 		dataType: int64
 		formatString: #,0
 		lineageTag: 6faecc86-b3a2-583e-b48c-f4a4fbb7e47a
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Plazo de entrega en días
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
+
+	column 'Retraso del proveedor en días'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a109b424-5708-5673-a3e0-5c9755b719dc
+		summarizeBy: none
+		sourceColumn: Retraso del proveedor en días
+
+		annotation SummarizationSetBy = User
+
+	column 'Lead time efectivo en días'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c93a95b1-0b44-524a-b04e-ad4c0cce52d2
+		summarizeBy: none
+		sourceColumn: Lead time efectivo en días
+
+		annotation SummarizationSetBy = User
 
 	partition fact_reorden = m
 		mode: import
@@ -217,8 +235,8 @@ table fact_reorden
 				let
 				    Origen = Sql.Database(Servidor, BaseDatos),
 				    Datos = Origen{[Schema = "rpt", Item = "reorden"]}[Data],
-				    Columnas = Table.SelectColumns(Datos, {"Material", "Proveedor", "Estado", "Orden del estado", "Stock disponible", "En tránsito", "Stock de seguridad", "Punto de reorden", "Días de cobertura", "Riesgo de quiebre", "Cantidad sugerida", "Valor de compra", "Plazo de entrega en días"}),
-				    Tipos = Table.TransformColumnTypes(Columnas, {{"Material", type text}, {"Proveedor", type text}, {"Estado", type text}, {"Orden del estado", Int64.Type}, {"Stock disponible", Int64.Type}, {"En tránsito", Int64.Type}, {"Stock de seguridad", Int64.Type}, {"Punto de reorden", Int64.Type}, {"Días de cobertura", type number}, {"Riesgo de quiebre", type text}, {"Cantidad sugerida", Int64.Type}, {"Valor de compra", type number}, {"Plazo de entrega en días", Int64.Type}})
+				    Columnas = Table.SelectColumns(Datos, {"Material", "Proveedor", "Estado", "Orden del estado", "Stock disponible", "En tránsito", "Stock de seguridad", "Punto de reorden", "Días de cobertura", "Riesgo de quiebre", "Cantidad sugerida", "Valor de compra", "Plazo de entrega en días", "Retraso del proveedor en días", "Lead time efectivo en días"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Material", type text}, {"Proveedor", type text}, {"Estado", type text}, {"Orden del estado", Int64.Type}, {"Stock disponible", Int64.Type}, {"En tránsito", Int64.Type}, {"Stock de seguridad", Int64.Type}, {"Punto de reorden", Int64.Type}, {"Días de cobertura", type number}, {"Riesgo de quiebre", type text}, {"Cantidad sugerida", Int64.Type}, {"Valor de compra", type number}, {"Plazo de entrega en días", Int64.Type}, {"Retraso del proveedor en días", type number}, {"Lead time efectivo en días", type number}})
 				in
 				    Tipos
 

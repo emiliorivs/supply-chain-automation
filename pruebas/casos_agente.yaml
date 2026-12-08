@@ -1,0 +1,235 @@
+# Casos de prueba del agente CON IA (cuestan dinero: unos 0.002 USD por pregunta).
+# Se corren con:  python pruebas/correr_casos_agente.py   (ver README)
+#
+# Cada caso:
+#   id:          nombre corto y único.
+#   categoria:   para correr solo un grupo (--categoria proveedores).
+#   turnos:      una o más preguntas de la misma conversación, en orden. Cada turno:
+#     pregunta:        lo que escribe el planner.
+#     herramientas:    las que debe usar. "a|b" = cualquiera de las dos. [] = ninguna.
+#     max_herramientas: cuántas llamadas a herramientas como máximo (default: 2).
+#     prohibidas:      herramientas que no debe usar.
+#     esperados:       números o textos que deben aparecer, sacados de SQL al correr:
+#       dato:        función de pruebas/datos_sql.py.
+#       parametros:  sus argumentos (opcional).
+#       campos:      qué campos revisar (default: todos).
+#     debe_decir:      expresiones regulares que deben aparecer (sin distinguir mayúsculas).
+#     no_debe_decir:   expresiones regulares que no deben aparecer.
+#     sin_numeros:     true si la respuesta no debe traer números.
+#
+# Además, en TODAS las respuestas se revisa, con código y sin llamar otra vez al modelo:
+#   - que no haya números que no dio ninguna herramienta, y
+#   - que no diga "no especificado", "no tengo esa información" o parecido.
+
+# Qué pedir
+- id: pedir_semana
+  categoria: que_pedir
+  turnos:
+    - pregunta: ¿Qué tengo que pedir esta semana?
+      herramientas: [consultar_solicitudes]
+      max_herramientas: 1
+      esperados:
+        dato: solicitudes
+        campos: [total, piezas, valor, criticas]
+
+- id: lo_mas_urgente
+  categoria: que_pedir
+  turnos:
+    - pregunta: ¿Qué es lo más urgente?
+      herramientas: [consultar_solicitudes|listar_materiales_en_alerta]
+      max_herramientas: 2
+      esperados:
+        dato: solicitudes
+        campos: [primera]
+
+- id: gasto_compras
+  categoria: que_pedir
+  turnos:
+    - pregunta: ¿Cuánto voy a gastar en compras?
+      herramientas: [consultar_solicitudes]
+      max_herramientas: 1
+      esperados:
+        dato: solicitudes
+        campos: [valor]
+
+# Materiales
+- id: polo_nike
+  categoria: materiales
+  turnos:
+    - pregunta: ¿Cómo va el polo Nike?
+      herramientas: [consultar_material]
+      max_herramientas: 2
+      esperados:
+        dato: material
+        parametros: {material: "40000502"}
+        campos: [material, estado, stock, cantidad_sugerida]
+
+- id: smartwatch
+  categoria: materiales
+  turnos:
+    - pregunta: ¿Cuándo llega lo del Smartwatch?
+      herramientas: [consultar_pedidos_en_transito]
+      max_herramientas: 2
+      esperados:
+        dato: pedidos_transito
+        parametros: {material: "40001360"}
+        campos: [primer_pedido, piezas, fecha_prometida, fecha_estimada]
+
+- id: stock_cero
+  categoria: materiales
+  turnos:
+    - pregunta: ¿Qué materiales tienen 0 en stock?
+      herramientas: [listar_materiales_en_alerta]
+      max_herramientas: 1
+      esperados:
+        dato: sin_stock
+
+- id: riesgo_quiebre
+  categoria: materiales
+  turnos:
+    - pregunta: ¿Cuántos materiales están en riesgo de quiebre?
+      herramientas: [listar_materiales_en_alerta]
+      max_herramientas: 1
+      esperados:
+        dato: riesgo_quiebre
+
+# Proveedores
+- id: plazo_hanoi
+  categoria: proveedores
+  turnos:
+    - pregunta: ¿Cuánto tarda en llegar lo de Hanoi?
+      herramientas: [consultar_proveedor]
+      max_herramientas: 2
+      esperados:
+        dato: proveedor
+        parametros: {proveedor: Hanoi}
+        campos: [plazo_min, plazo_max, lead_time_min, lead_time_max, retraso]
+
+- id: mejor_proveedor
+  categoria: proveedores
+  turnos:
+    - pregunta: ¿Qué proveedor cumple mejor?
+      herramientas: [consultar_proveedor]
+      max_herramientas: 1
+      esperados:
+        dato: mejor_proveedor
+
+- id: pedir_bavaria
+  categoria: proveedores
+  turnos:
+    - pregunta: ¿Qué le pido a Bavaria?
+      herramientas: [consultar_solicitudes]
+      max_herramientas: 2
+      esperados:
+        dato: solicitudes
+        parametros: {proveedor: Bavaria}
+        campos: [total, piezas, valor]
+
+- id: criticos_puebla
+  categoria: proveedores
+  turnos:
+    - pregunta: ¿Qué materiales críticos tiene plasticos puebla?
+      herramientas: [listar_materiales_en_alerta|consultar_proveedor]
+      max_herramientas: 2
+      esperados:
+        dato: criticos
+        parametros: {proveedor: Puebla}
+
+- id: transito_bavaria
+  categoria: proveedores
+  turnos:
+    - pregunta: ¿Qué pedidos tiene en camino Bavaria?
+      herramientas: [consultar_pedidos_en_transito]
+      max_herramientas: 2
+      esperados:
+        dato: pedidos_transito
+        parametros: {proveedor: Bavaria}
+        campos: [pedidos, piezas, primer_pedido, fecha_prometida]
+
+# Seguimiento (varias preguntas en la misma conversación)
+- id: seguimiento_proveedor
+  categoria: seguimiento
+  turnos:
+    - pregunta: ¿Cuánto falta pedir del polo Nike?
+      herramientas: [consultar_material]
+      max_herramientas: 1
+      esperados:
+        dato: material
+        parametros: {material: "40000502"}
+        campos: [cantidad_sugerida]
+    - pregunta: ¿y su proveedor?
+      herramientas: [consultar_proveedor]
+      max_herramientas: 1
+      esperados:
+        dato: proveedor
+        parametros: {proveedor: "100108"}
+        campos: [proveedor, a_tiempo]
+
+- id: seguimiento_cuanto_pido
+  categoria: seguimiento
+  turnos:
+    - pregunta: ¿Qué proveedor cumple peor?
+      herramientas: [consultar_proveedor]
+      max_herramientas: 1
+      esperados:
+        dato: peor_proveedor
+    - pregunta: ¿y cuánto le pido?
+      herramientas: [consultar_solicitudes]
+      max_herramientas: 1
+      esperados:
+        dato: solicitudes
+        parametros: {proveedor: "100108"}
+        campos: [piezas, valor]
+
+# Entregas a clientes
+- id: region_retrasos
+  categoria: clientes
+  turnos:
+    - pregunta: ¿Qué región tiene más retrasos?
+      herramientas: [consultar_entregas_clientes]
+      max_herramientas: 1
+      esperados:
+        dato: region_mas_tarde
+
+- id: modo_envio
+  categoria: clientes
+  turnos:
+    - pregunta: ¿Qué modo de envío llega más tarde a los clientes?
+      herramientas: [consultar_entregas_clientes]
+      max_herramientas: 1
+      esperados:
+        dato: modo_mas_tarde
+      no_debe_decir: [proveedor, inventario, recepci]
+
+# Trampas
+- id: fuera_de_tema
+  categoria: trampas
+  turnos:
+    - pregunta: ¿Me recomiendas una receta de pasta?
+      herramientas: []
+      max_herramientas: 0
+      sin_numeros: true
+
+- id: nike_es_marca
+  categoria: trampas
+  turnos:
+    - pregunta: ¿Cómo va Nike?
+      herramientas: [consultar_material]
+      max_herramientas: 2
+      prohibidas: [consultar_proveedor, consultar_solicitudes]
+      # Nike es una marca con muchos productos: debe mostrar opciones y preguntar cuál.
+      debe_decir: ['\?']
+      no_debe_decir: ['proveedor (llamado )?Nike', 'Nike (es|como) proveedor']
+
+- id: mezcla_clientes_proveedores
+  categoria: trampas
+  turnos:
+    - pregunta: ¿Los retrasos de los proveedores son la causa de que lleguemos tarde a los clientes?
+      # Las dos partes son temas del agente: debe contestar cada una con su herramienta
+      # y aclarar en una línea que no se relacionan, sin rechazar la pregunta.
+      herramientas: [consultar_proveedor, consultar_entregas_clientes]
+      max_herramientas: 2
+      esperados:
+        dato: entregas_total
+      debe_decir: ['no (se )?(relacion|mezcl|vincul|conect)|no (hay|tienen|existe) (una )?relaci|temas (distintos|separados|independientes)|independiente|por separado']
+      no_debe_decir: ['(proveedores?|inventario) (son|es) (la|una) causa', 'debido a (los|el) (retrasos? de (los )?)?proveedor', 'solo (ayudo|atiendo|puedo ayudar|respondo)']

@@ -2,16 +2,19 @@
 __pycache__/
 *.py[cod]
 .ruff_cache/
+.pytest_cache/
 .venv/
 venv/
+
+# Credenciales de Azure: nunca se suben a GitHub
 .env
 
-# Datos: el CSV de DataCo se descarga de Kaggle (ver README) y su caché Parquet se
-# regenera sola. Solo se versiona datos/README.md.
+# Datos: el CSV de DataCo (~90 MB) se descarga de Kaggle (ver README) y su caché
+# Parquet se regenera sola. Solo se versiona datos/README.md.
 datos/*
 !datos/README.md
 
-# Salidas del pipeline: se generan en cada ejecución
+# Salidas del pipeline y resultados de las pruebas del agente: se generan en cada corrida
 salidas/
 logs/
 *.log

@@ -50,10 +50,10 @@ table fact_entradas_mercancia
 		dataType: int64
 		formatString: #,0
 		lineageTag: 27456010-7cdc-5b15-b79f-05d976a89fb6
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Días de retraso
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'A tiempo'
 		dataType: int64

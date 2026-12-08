@@ -9,6 +9,11 @@ La base SupplyChain (autenticación de Windows) se organiza en tres esquemas:
     rpt: vistas con las columnas que usa el tablero y nombres claros. Power BI lee de
         aquí y no de las tablas.
 
+La carga es incremental: raw.dataco y el modelo de dw solo se recargan si su origen
+cambió (basedatos.huellas). Aun sin cambios, si las columnas de una tabla de dw o de su
+vista en rpt no coinciden con esquema.py, esa tabla se recarga. Antes del commit se
+comprueban las filas y las columnas de todas las tablas y vistas.
+
 Todo ocurre en una sola transacción: si algo falla, SQL Server deshace los cambios y
 queda la carga anterior completa. Las piezas viven en el paquete basedatos:
     basedatos.conexion: conexión    basedatos.estructura: DDL, esquemas y migración
@@ -33,8 +38,10 @@ import pyodbc
 from basedatos.carga import (
     agregar_historial,
     cargar_raw,
+    con_dependientes,
     crear_vistas,
     recrear_modelo,
+    validar_columnas,
     validar_conteos,
 )
 from basedatos.conexion import conectar, crear_base_si_no_existe, objeto_sql
@@ -55,7 +62,7 @@ from config import (
     cronometro,
 )
 from dataco import leer_dataco
-from esquema import ESQUEMA, ESQUEMA_DW, ESQUEMA_RAW, ESQUEMA_RPT, VISTAS, revisar_llaves
+from esquema import ESQUEMA, ESQUEMA_DW, ESQUEMA_RAW, ESQUEMA_RPT, VISTAS_SQL, revisar_llaves
 
 log = logging.getLogger("cargar_sql")
 
@@ -111,7 +118,10 @@ def leer_raw(ruta: Path) -> pd.DataFrame:
 def recargar_si_cambio(
     cursor: pyodbc.Cursor, plan: PlanCarga, raw: pd.DataFrame | None, tablas: dict
 ) -> None:
-    """Recarga raw.dataco y el modelo de dw solo si su origen cambió, y guarda la huella.
+    """Recarga raw.dataco y el modelo de dw si su origen cambió, y guarda la huella.
+
+    Si el origen del modelo no cambió pero hay tablas desfasadas de esquema.py, solo se
+    recargan esas (y los hechos que dependen de ellas).
 
     Args:
         cursor: Cursor dentro de la transacción.
@@ -128,6 +138,15 @@ def recargar_si_cambio(
     if plan.recargar_modelo:
         with cronometro(log, "SQL: cargar modelo estrella dw"):
             recrear_modelo(cursor, tablas)
+            guardar_huella(cursor, ESQUEMA_DW, TABLA_HUELLA_MODELO, plan.huella_modelo)
+    elif plan.desfasadas:
+        for tabla, diferencias in plan.desfasadas.items():
+            log.warning(
+                "%s no coincide con esquema.py (%s): se recarga", tabla, " | ".join(diferencias)
+            )
+        elegidas = con_dependientes(set(plan.desfasadas))
+        with cronometro(log, f"SQL: recargar {', '.join(sorted(elegidas))}"):
+            recrear_modelo(cursor, tablas, solo=elegidas)
             guardar_huella(cursor, ESQUEMA_DW, TABLA_HUELLA_MODELO, plan.huella_modelo)
     else:
         log.info("Modelo de dw sin cambios desde la última carga: no se recarga")
@@ -152,7 +171,7 @@ def objetos_a_validar(
     if raw is not None:
         objetos[objeto_sql(ESQUEMA_RAW, RAW)] = raw
     objetos |= {
-        objeto_sql(ESQUEMA_RPT, vista): tablas[tabla] for tabla, (vista, _) in VISTAS.items()
+        objeto_sql(ESQUEMA_RPT, vista): tablas[tabla] for tabla, (vista, _) in VISTAS_SQL.items()
     }
     return objetos
 
@@ -166,7 +185,8 @@ def cargar_todo(
 ) -> tuple[list[str], list[str]]:
     """Ejecuta toda la carga en una transacción: o se aplica completa o no se aplica.
 
-    El historial y las vistas se actualizan siempre; los conteos se validan siempre.
+    El historial y las vistas se actualizan siempre; los conteos y las columnas se
+    validan siempre.
 
     Args:
         conexion: Conexión con autocommit apagado.
@@ -189,8 +209,9 @@ def cargar_todo(
         with cronometro(log, "SQL: historial y vistas"):
             nuevas = agregar_historial(cursor, tablas["fact_reorden"], fecha_ejecucion)
             crear_vistas(cursor)
-        with cronometro(log, "SQL: validar conteos y commit"):
+        with cronometro(log, "SQL: validar conteos, columnas y commit"):
             validar_conteos(cursor, objetos_a_validar(raw, tablas))
+            validar_columnas(cursor)
             conexion.commit()
     except pyodbc.IntegrityError as error:
         conexion.rollback()

@@ -1,6 +1,7 @@
 """Conexión a SQL Server con autenticación de Windows y nombres delimitados."""
 
 import logging
+import re
 
 import pyodbc
 
@@ -82,6 +83,30 @@ def conectar(servidor: str, base: str, autocommit: bool = False) -> pyodbc.Conne
             f"No se pudo conectar a {servidor}/{base}. ¿Está iniciado el servicio "
             f"SQL Server (SQLEXPRESS)?\nDetalle: {error}"
         ) from error
+
+
+def cambiar_de_usuario(conexion: pyodbc.Connection, usuario: str) -> None:
+    """Pasa la sesión a un usuario de base de datos, sin posibilidad de volver.
+
+    Lo usan el agente (solo lectura de rpt) y la página (solo filas de app) para que sea
+    SQL Server el que limite lo que puede hacer cada conexión.
+
+    Args:
+        conexion: Conexión recién abierta, que no se volverá a usar con otro usuario.
+        usuario: Usuario sin login de la base (una constante, nunca texto del modelo).
+
+    Raises:
+        ValueError: Si el nombre no es válido o la sesión no quedó con ese usuario.
+        pyodbc.Error: Si SQL Server rechaza el cambio (por ejemplo, el usuario no existe).
+    """
+    # WITH NO REVERT solo se acepta en una orden directa, no con parámetros (?), por eso
+    # el nombre se valida antes de ponerlo en el texto.
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", usuario):
+        raise ValueError(f"{usuario!r} no es un nombre de usuario válido")
+    conexion.execute(f"EXECUTE AS USER = N'{usuario}' WITH NO REVERT")
+    actual = conexion.execute("SELECT USER_NAME()").fetchval()
+    if actual != usuario:
+        raise ValueError(f"la sesión quedó como {actual}, no como {usuario}")
 
 
 def crear_base_si_no_existe(servidor: str, base: str) -> None:

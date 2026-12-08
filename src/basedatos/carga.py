@@ -14,8 +14,17 @@ from basedatos.estructura import (
     ddl_raw,
     ddl_tabla,
     ddl_vista,
+    diferencias_columnas,
 )
-from esquema import DIMENSIONES, ESQUEMA, ESQUEMA_DW, ESQUEMA_RAW, HECHOS, VISTAS
+from esquema import (
+    DIMENSIONES,
+    ESQUEMA,
+    ESQUEMA_DW,
+    ESQUEMA_RAW,
+    HECHOS,
+    RELACIONES,
+    VISTAS_SQL,
+)
 
 FILAS_POR_LOTE = 20_000  # limita la memoria del INSERT masivo con tablas anchas
 
@@ -72,8 +81,25 @@ def cargar_raw(cursor: pyodbc.Cursor, raw: pd.DataFrame) -> None:
     insertar(cursor, objeto_sql(ESQUEMA_RAW, RAW), raw)
 
 
-def recrear_modelo(cursor: pyodbc.Cursor, tablas: dict[str, pd.DataFrame]) -> None:
-    """Borra y vuelve a crear el modelo estrella de dw con sus datos.
+def con_dependientes(tablas: set[str]) -> set[str]:
+    """Agrega a un grupo de tablas los hechos que apuntan con llave foránea a sus dimensiones.
+
+    Una dimensión no se puede borrar mientras un hecho la referencia, así que recargar
+    una dimensión obliga a recargar también esos hechos.
+
+    Args:
+        tablas: Tablas de dw a recargar.
+
+    Returns:
+        Las mismas tablas más los hechos que dependen de ellas.
+    """
+    return tablas | {hecho for hecho, _, dimension, _ in RELACIONES if dimension in tablas}
+
+
+def recrear_modelo(
+    cursor: pyodbc.Cursor, tablas: dict[str, pd.DataFrame], solo: set[str] | None = None
+) -> None:
+    """Borra y vuelve a crear el modelo estrella de dw, o parte de él, con sus datos.
 
     Se borran los hechos antes que las dimensiones y se cargan las dimensiones antes
     que los hechos, porque las llaves foráneas lo exigen.
@@ -81,21 +107,26 @@ def recrear_modelo(cursor: pyodbc.Cursor, tablas: dict[str, pd.DataFrame]) -> No
     Args:
         cursor: Cursor dentro de la transacción.
         tablas: Diccionario {nombre de tabla: tabla}.
+        solo: Tablas a recrear (se agregan los hechos que dependen de ellas); None
+            para recrear todas.
     """
+    elegidas = set(ESQUEMA) if solo is None else con_dependientes(solo)
     for tabla in [*HECHOS, *DIMENSIONES]:
-        cursor.execute(f"DROP TABLE IF EXISTS {objeto_sql(ESQUEMA_DW, tabla)}")
+        if tabla in elegidas:
+            cursor.execute(f"DROP TABLE IF EXISTS {objeto_sql(ESQUEMA_DW, tabla)}")
     for tabla in [*DIMENSIONES, *HECHOS]:
-        cursor.execute(ddl_tabla(tabla))
-        insertar(cursor, objeto_sql(ESQUEMA_DW, tabla), tablas[tabla])
+        if tabla in elegidas:
+            cursor.execute(ddl_tabla(tabla))
+            insertar(cursor, objeto_sql(ESQUEMA_DW, tabla), tablas[tabla])
 
 
 def crear_vistas(cursor: pyodbc.Cursor) -> None:
-    """Crea o actualiza las vistas de rpt que lee Power BI.
+    """Crea o actualiza las vistas de rpt (las de Power BI y las del agente).
 
     Args:
         cursor: Cursor dentro de la transacción.
     """
-    for tabla in VISTAS:
+    for tabla in VISTAS_SQL:
         cursor.execute(ddl_vista(tabla))
 
 
@@ -168,3 +199,18 @@ def validar_conteos(cursor: pyodbc.Cursor, objetos: dict[str, pd.DataFrame]) -> 
         en_sql = cursor.execute(f"SELECT COUNT(*) FROM {objeto}").fetchval()
         if en_sql != len(datos):
             raise RuntimeError(f"{objeto}: {en_sql} filas en SQL vs {len(datos)} en el origen")
+
+
+def validar_columnas(cursor: pyodbc.Cursor) -> None:
+    """Comprueba que las tablas de dw y las vistas de rpt tengan las columnas de esquema.py.
+
+    Args:
+        cursor: Cursor dentro de la transacción.
+
+    Raises:
+        RuntimeError: Si alguna tabla o vista no coincide.
+    """
+    diferencias = diferencias_columnas(cursor)
+    if diferencias:
+        detalle = "; ".join(texto for textos in diferencias.values() for texto in textos)
+        raise RuntimeError(f"Columnas distintas de esquema.py tras la carga: {detalle}")

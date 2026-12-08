@@ -29,6 +29,7 @@ from analisis.propuesta import (
 from analisis.reglas_reorden import FECHA_INVENTARIO, cumplimiento_por_proveedor
 from analisis.retrasos import analizar_retrasos, cargar_envios
 from config import (
+    ARCHIVO_ANALISIS_IA,
     ARCHIVO_CORREO,
     ARCHIVO_REPORTE,
     CARPETA_SALIDAS,
@@ -39,6 +40,7 @@ from config import (
 from correo import construir_cuerpo_correo, guardar_cuerpo_correo
 from excel.estilos import texto_indicador
 from excel.reporte import guardar_reporte
+from ia.analisis import generar_analisis
 
 log = logging.getLogger("analizar_reorden")
 
@@ -147,9 +149,20 @@ def main() -> None:
     ruta = args.carpeta / ARCHIVO_REPORTE
     with cronometro(log, "escribir Excel"):
         guardar_reporte(hojas, resumen, FECHA_INVENTARIO.date(), ruta)
+    # Análisis escrito por IA a partir de los resultados ya calculados. Si no se puede
+    # generar o no pasa la validación, es None y el correo sale igual que siempre.
+    with cronometro(log, "análisis IA"):
+        analisis = generar_analisis(resumen, reorden, solicitudes, cumplimiento)
+    ruta_analisis = args.carpeta / ARCHIVO_ANALISIS_IA
+    if analisis:
+        guardar_cuerpo_correo(analisis + "\n", ruta_analisis)
+        log.info("Análisis IA guardado en: %s", ruta_analisis)
+    else:
+        # Que nadie lea el análisis de una semana anterior como si fuera el de hoy.
+        ruta_analisis.unlink(missing_ok=True)
     # El correo sale de las mismas tablas que el Excel: nunca puede contradecirlo.
     ruta_correo = args.carpeta / ARCHIVO_CORREO
-    guardar_cuerpo_correo(construir_cuerpo_correo(resumen, cumplimiento), ruta_correo)
+    guardar_cuerpo_correo(construir_cuerpo_correo(resumen, cumplimiento, analisis), ruta_correo)
 
     for indicador, valor, formato in resumen.itertuples(index=False):
         log.info("%s: %s", indicador, texto_indicador(valor, formato))

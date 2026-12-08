@@ -13,7 +13,7 @@ from esquema import (
     HECHOS,
     LLAVES,
     RELACIONES,
-    VISTAS,
+    VISTAS_SQL,
     nombre_en_vista,
 )
 
@@ -150,7 +150,7 @@ def ddl_vista(tabla: str) -> str:
     Returns:
         Sentencia CREATE OR ALTER VIEW.
     """
-    vista, columnas = VISTAS[tabla]
+    vista, columnas = VISTAS_SQL[tabla]
     seleccion = ",\n".join(
         f"    {nombre_sql(columna)} AS {nombre_sql(nombre_en_vista(columna))}"
         for columna in columnas
@@ -188,6 +188,79 @@ def existe_tabla(cursor: pyodbc.Cursor, esquema: str, tabla: str) -> bool:
         True si existe.
     """
     return cursor.execute("SELECT OBJECT_ID(?, N'U')", f"{esquema}.{tabla}").fetchval() is not None
+
+
+def columnas_en_sql(cursor: pyodbc.Cursor, esquema: str, objeto: str) -> list[str]:
+    """Columnas de una tabla o vista tal como están en SQL Server, en su orden.
+
+    Args:
+        cursor: Cursor abierto.
+        esquema: Esquema del objeto.
+        objeto: Nombre de la tabla o vista.
+
+    Returns:
+        Nombres de las columnas; vacía si el objeto no existe.
+    """
+    return [
+        fila[0]
+        for fila in cursor.execute(
+            "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+            "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? ORDER BY ORDINAL_POSITION",
+            esquema,
+            objeto,
+        )
+    ]
+
+
+def describir_diferencia(en_sql: list[str], esperadas: list[str]) -> str:
+    """Explica en qué difieren las columnas de SQL Server de las de esquema.py.
+
+    Args:
+        en_sql: Columnas en SQL Server.
+        esperadas: Columnas según esquema.py.
+
+    Returns:
+        Texto con las columnas que faltan, sobran o están en otro orden.
+    """
+    if not en_sql:
+        return "no existe"
+    partes = []
+    faltan = [columna for columna in esperadas if columna not in en_sql]
+    sobran = [columna for columna in en_sql if columna not in esperadas]
+    if faltan:
+        partes.append(f"faltan {faltan}")
+    if sobran:
+        partes.append(f"sobran {sobran}")
+    return "; ".join(partes) or "columnas en otro orden"
+
+
+def diferencias_columnas(cursor: pyodbc.Cursor) -> dict[str, list[str]]:
+    """Compara las columnas de cada tabla de dw y cada vista de rpt con esquema.py.
+
+    Una vista desfasada se atribuye a su tabla de dw, porque se arregla recargándola
+    (y recreando la vista). El historial no se revisa: nunca se borra y sus columnas
+    nuevas se agregan solas.
+
+    Args:
+        cursor: Cursor abierto.
+
+    Returns:
+        Diccionario {tabla de dw: descripciones de lo que no coincide}; vacío si todo
+        coincide.
+    """
+    diferencias: dict[str, list[str]] = {}
+    esperados = [(ESQUEMA_DW, tabla, tabla, list(ESQUEMA[tabla])) for tabla in ESQUEMA]
+    esperados += [
+        (ESQUEMA_RPT, vista, tabla, [nombre_en_vista(columna) for columna in columnas])
+        for tabla, (vista, columnas) in VISTAS_SQL.items()
+    ]
+    for esquema, objeto, tabla, esperadas in esperados:
+        en_sql = columnas_en_sql(cursor, esquema, objeto)
+        if en_sql != esperadas:
+            diferencias.setdefault(tabla, []).append(
+                f"{esquema}.{objeto}: {describir_diferencia(en_sql, esperadas)}"
+            )
+    return diferencias
 
 
 def migrar_desde_dbo(cursor: pyodbc.Cursor) -> list[str]:
